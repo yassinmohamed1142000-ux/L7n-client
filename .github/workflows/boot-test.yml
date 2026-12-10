@@ -1,0 +1,112 @@
+# Starts the real Minecraft client with Reaper Client loaded, on GitHub's servers, and keeps the evidence.
+#
+# It runs the Fabric API client gametest in src/gametest: the game starts, a singleplayer world is created, the Reaper menu is
+# opened with its key, zoom is held, and /reaper status is typed into the chat. Screenshots are taken on the way. Loom starts
+# the game inside xvfb (a virtual screen) by itself when xvfb-run is installed, as it is on GitHub's Ubuntu runners.
+#
+# Result: the screenshots, logs/latest.log and the Gradle log are copied to the branch "ci-boot" (rewritten on every run) and
+# kept as the artifact "boot-test-evidence". The run is red if the game does not start or the test throws.
+# What it can show: the mod loads, its mixins apply (or say in the log that they did not), the menu opens, nothing crashes.
+# What it cannot show: how it feels to play, other servers, other launchers, other machines.
+
+name: boot-test
+
+on:
+  push:
+    branches-ignore: [ci-output, ci-boot]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: boot-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  boot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v6
+
+      - name: validate gradle wrapper
+        uses: gradle/actions/wrapper-validation@v6
+
+      - name: setup jdk
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+
+      - name: make gradle wrapper executable
+        run: chmod +x gradlew
+
+      - name: start the game and run the test
+        id: boot
+        continue-on-error: true
+        run: |
+          {
+            echo "commit: $GITHUB_SHA"
+            java -version 2>&1
+            command -v xvfb-run || echo "xvfb-run: not found"
+          } 2>&1 | tee boot-log.txt
+          ./gradlew runClientGameTest --stacktrace --console=plain 2>&1 | tee -a boot-log.txt
+
+      - name: collect logs and screenshots
+        if: always()
+        run: |
+          out=boot-evidence
+          mkdir -p "$out"
+          run=build/run/clientGameTest
+          cp boot-log.txt "$out"/ 2>/dev/null || true
+          [ -f "$run/logs/latest.log" ] && cp "$run/logs/latest.log" "$out"/latest.log
+          [ -d "$run/screenshots" ] && cp -r "$run/screenshots" "$out"/screenshots
+          [ -d "$run/crash-reports" ] && cp -r "$run/crash-reports" "$out"/crash-reports
+          {
+            echo "commit:    $GITHUB_SHA"
+            echo "ref:       $GITHUB_REF_NAME"
+            echo "run:       $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "boot test: ${{ steps.boot.outcome }}"
+            echo "date:      $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo ""
+            echo "lines of latest.log that mention Reaper, Mixin or errors:"
+            if [ -f "$out/latest.log" ]; then
+              grep -nE "Reaper|reaper|Mixin|mixin|ERROR|FATAL|Exception" "$out/latest.log" | head -120
+            else
+              echo "(no latest.log)"
+            fi
+            echo ""
+            ls -lR "$out" | head -60
+          } > "$out/STATUS.txt"
+
+      - name: keep the evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: boot-test-evidence
+          path: boot-evidence
+          if-no-files-found: warn
+
+      - name: copy the evidence to the branch ci-boot
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          cd boot-evidence
+          git init -q -b ci-boot
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "boot test evidence of $GITHUB_SHA"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-boot
+
+      - name: fail the run if the boot test failed
+        if: steps.boot.outcome == 'failure'
+        run: |
+          echo "::error::The boot test failed. See boot-log.txt and latest.log on the branch ci-boot, or the log above."
+          exit 1

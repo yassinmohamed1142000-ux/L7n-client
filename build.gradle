@@ -25,6 +25,18 @@ dependencies {
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
+// Development-only smoke test: ./gradlew runClientGameTest starts the real game with the mod (Fabric API client gametest),
+// opens a world, drives the menu, zoom and /reaper status, and leaves screenshots in build/run/clientGameTest/screenshots.
+// The test lives in src/gametest and is never part of the mod jar. No dedicated server is started, so no EULA is involved.
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "reaper-gametest"
+		enableGameTests = false
+		enableClientGameTests = true
+	}
+}
+
 processResources {
 	inputs.property "version", project.version
 
