@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "reaper",
+  "version": "${version}",
+  "name": "Reaper Client",
+  "description": "A client-side quality-of-life mod: a clean menu, a configurable HUD, a custom crosshair, zoom, fullbright, waypoints, a screenshot manager, chat tools and settings profiles. Features that some servers do not allow can be limited per server by the player. An optional bridge to the separate Baritone mod is off by default.",
+  "authors": [
+    "Reaper Client team"
+  ],
+  "license": "GPL-3.0-or-later",
+  "icon": "assets/reaper/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.reaper.client.ReaperClient"
+    ]
+  },
+  "mixins": [
+    {
+      "config": "reaper.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": "~26.1",
+    "java": ">=25",
+    "fabric-api": ">=0.145.1"
+  },
+  "suggests": {
+    "baritone": "*"
+  }
+}

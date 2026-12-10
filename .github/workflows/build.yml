@@ -1,35 +1,152 @@
-name: Build Reaper Client
+# Builds the Reaper Client jar on GitHub's servers (they have JDK 25 and network access) and keeps it as a download.
+#
+# It works with either layout of the repository:
+#   * the project's own files in the repository root (build.gradle, src/, ...), or
+#   * a ZIP of the project in the root (Reaper-Client-<version>.zip), which is unpacked first (the newest one is used).
+#
+# It runs on every push and by hand: GitHub -> Actions -> "build" -> "Run workflow".
+# When the run is green, open it and download the artifact "reaper-client-jar" at the bottom of the page: a ZIP that holds
+# reaper-client-<version>.jar. Unpack it and put the jar into the mods folder.
+# The jar, the complete build log and a short STATUS.txt are also copied to a branch called "ci-output", so they can be
+# read without opening the run (https://github.com/<owner>/<repo>/tree/ci-output). That branch is rewritten on every run.
+#
+# Steps and action versions follow the workflow of Fabric's own example mod for Minecraft 26.1.2.
+# The jar is kept before the tests run, so a failing test never costs you the jar.
+
+name: build
 
 on:
-  workflow_dispatch:
   push:
-    branches: [ main, master ]
+    branches-ignore: [ci-output]
+  pull_request:
+  workflow_dispatch:
 
+# "contents: write" is only used to write the branch "ci-output" (see the last steps). Pull requests from forks get a
+# read-only token regardless, and skip that step.
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
+      - name: checkout repository
+        uses: actions/checkout@v6
 
-      - name: Set up Java 25
-        uses: actions/setup-java@v4
+      - name: find the project (root folder or a ZIP in the root)
+        run: |
+          if [ -f build.gradle ]; then
+            echo "PROJECT_DIR=." >> "$GITHUB_ENV"
+            echo "The project files are in the repository root."
+          else
+            zip=$(ls -1 Reaper-Client-*.zip 2>/dev/null | sort -V | tail -n 1 || true)
+            if [ -z "$zip" ]; then
+              echo "::error::The repository root has neither a build.gradle nor a Reaper-Client-*.zip."
+              exit 1
+            fi
+            echo "Unpacking $zip"
+            mkdir -p _project
+            unzip -q -o "$zip" -d _project
+            gradle_file=$(find _project -maxdepth 3 -name build.gradle | head -n 1)
+            if [ -z "$gradle_file" ]; then
+              echo "::error::There is no build.gradle inside $zip."
+              exit 1
+            fi
+            echo "PROJECT_DIR=$(dirname "$gradle_file")" >> "$GITHUB_ENV"
+          fi
+
+      - name: validate gradle wrapper
+        uses: gradle/actions/wrapper-validation@v6
+
+      - name: setup jdk
+        uses: actions/setup-java@v5
         with:
-          distribution: temurin
           java-version: '25'
+          distribution: 'microsoft'
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - name: make gradle wrapper executable
+        run: chmod +x "$PROJECT_DIR/gradlew"
 
-      - name: Build mod
-        run: ./gradlew --no-daemon build
+      - name: build the jar
+        id: build
+        continue-on-error: true
+        run: |
+          cd "$PROJECT_DIR"
+          {
+            echo "commit: $GITHUB_SHA"
+            java -version 2>&1
+            ./gradlew --version
+          } 2>&1 | tee "$GITHUB_WORKSPACE/build-log.txt"
+          ./gradlew build --stacktrace --console=plain 2>&1 | tee -a "$GITHUB_WORKSPACE/build-log.txt"
 
-      - name: Upload mod JAR
-        uses: actions/upload-artifact@v4
+      - name: keep the jar
+        if: always()
+        uses: actions/upload-artifact@v7
         with:
-          name: reaper-client-2.0.0
-          path: build/libs/*.jar
-          if-no-files-found: error
+          name: reaper-client-jar
+          path: |
+            ${{ env.PROJECT_DIR }}/build/libs/*.jar
+            !${{ env.PROJECT_DIR }}/build/libs/*-sources.jar
+          if-no-files-found: warn
+
+      - name: run the Minecraft-free tests
+        id: tests
+        continue-on-error: true
+        run: |
+          cd "$PROJECT_DIR"
+          ./gradlew coreTests --stacktrace --console=plain 2>&1 | tee "$GITHUB_WORKSPACE/core-tests-log.txt"
+
+      - name: summary
+        if: always()
+        run: |
+          {
+            echo "### Reaper Client build"
+            echo ""
+            echo "* build: **${{ steps.build.outcome }}**"
+            echo "* core tests: **${{ steps.tests.outcome }}**"
+            echo ""
+            echo "Jar files:"
+            ls -l "$PROJECT_DIR"/build/libs/*.jar 2>/dev/null | grep -v -- "-sources" | sed 's/^/    /' || echo "    (none)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: copy the result to the branch ci-output
+        if: always() && github.event_name != 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          out=$(mktemp -d)
+          cp build-log.txt core-tests-log.txt "$out"/ 2>/dev/null || true
+          for j in "$PROJECT_DIR"/build/libs/*.jar; do
+            case "$j" in *-sources.jar) ;; *) [ -f "$j" ] && cp "$j" "$out"/ ;; esac
+          done
+          {
+            echo "commit:    $GITHUB_SHA"
+            echo "ref:       $GITHUB_REF_NAME"
+            echo "run:       $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "build:     ${{ steps.build.outcome }}"
+            echo "coreTests: ${{ steps.tests.outcome }}"
+            echo "date:      $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo ""
+            ls -l "$out"
+          } > "$out/STATUS.txt"
+          cd "$out"
+          git init -q -b ci-output
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "build output of $GITHUB_SHA"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-output
+
+      - name: fail the run if the build or the tests failed
+        if: steps.build.outcome == 'failure' || steps.tests.outcome == 'failure'
+        run: |
+          echo "::error::build: ${{ steps.build.outcome }}, core tests: ${{ steps.tests.outcome }}. See build-log.txt on the branch ci-output or the log above."
+          exit 1

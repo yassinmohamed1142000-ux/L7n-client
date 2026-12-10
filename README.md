@@ -1,7 +1,7 @@
 # Reaper Client
 
 *Formerly "L7N Client".* A client-side quality-of-life mod for **Minecraft Java Edition 26.1.x**, made for **Fabric**.
-Version 2.0.0, licence **GPL-3.0-or-later**.
+Version 2.0.1, licence **GPL-3.0-or-later**.
 
 Reaper gives you a clean menu, a configurable HUD and a few everyday tools. It is built to be used openly:
 it does not hide from servers, it does not try to get past an anti-cheat, and the cheat-style features of the old
@@ -15,8 +15,9 @@ This source tree was written in a workspace that could not download Minecraft, F
 |---|---|
 | The logic (modules, settings, saving, profiles, menu and HUD models, waypoints, sorter, screenshots, chat tools, commands, server rules, Baritone bridge) | **Tested.** 14 suites, 3,947 checks, plain JDK, no game needed. All pass. Run them with `./gradlew coreTests` or `tools/run-core-tests.sh`. |
 | The code that talks to the game (`mc/`, `mixin/`, `ReaperClient`) | **Type-checked only**, against hand-written stand-ins for the game's classes (`tools/check-adapters.sh`). Every game call was also compared with the source of other mods for 26.1.x: [`docs/API-AUDIT.md`](docs/API-AUDIT.md) lists each one with its evidence and what is *not* confirmed. |
-| `./gradlew build` with the real Minecraft 26.1.2 | **Not run.** There is no compiled `.jar` in this package; you build it once on your machine ([BUILD.md](BUILD.md)). A compile error in the game layer is possible, and BUILD.md says what to do then. |
+| `./gradlew build` with the real Minecraft 26.1.2 | **Not run.** There is no compiled `.jar` in this package; you build it once, on your machine or with the GitHub workflow in `.github/workflows/build.yml` ([BUILD.md](BUILD.md)). The workflow has not been run either. A compile error in the game layer is possible, and BUILD.md says what to do then. |
 | Running in the game (menu, HUD, keys, zoom, fullbright, crosshair, waypoints, screenshots, sorter, mixins) | **Not done.** [BUILD.md](BUILD.md) has a play-test checklist. |
+| Fabric Loader 0.19.5 and 0.20.1 (next to 0.18.4) | **Checked by reading source only**: the loader, and the Mixin and MixinExtras versions each one bundles. Nothing was run on them. See [`docs/API-AUDIT.md`](docs/API-AUDIT.md) section 4.5. |
 | Mojo Launcher, other launchers, other mods | **Not tested.** Reaper is an ordinary Fabric mod with no launcher-specific code, so any launcher that runs Fabric for 26.1 should load it, but that is an expectation, not a result. |
 | The Baritone bridge with the real Baritone mod | **Not tested.** Its logic is tested against a stand-in with the same API shape. |
 
@@ -28,15 +29,16 @@ in details.
 
 ## Requirements
 
-* Minecraft Java Edition **26.1.x** (`fabric.mod.json` asks for `~26.1`; built against 26.1.2)
+* Minecraft Java Edition **26.1.x** (`fabric.mod.json` asks for `~26.1`; built against, and its game calls checked
+  against, 26.1.2; other 26.1.x patch releases were not audited separately)
 * Java **25** (the game's own runtime for 26.1)
-* Fabric Loader **0.18.4** or newer
-* Fabric API **0.145.4** or newer
+* Fabric Loader **0.18.4** or newer (0.19.5 and 0.20.1 were checked, by reading their source)
+* Fabric API **0.145.1** or newer (the newest one that exists for plain 26.1; the newest for 26.1.2 is 0.155.3)
 * Optional: the separate **Baritone** mod for the same game version (only used by the automation bridge)
 
 ## Install
 
-1. Build the jar (see [BUILD.md](BUILD.md)): `build/libs/reaper-client-2.0.0.jar`. Ignore the `-sources.jar`.
+1. Build the jar (see [BUILD.md](BUILD.md)): `build/libs/reaper-client-2.0.1.jar`. Ignore the `-sources.jar`.
 2. Put it in the `mods` folder of a Fabric 26.1 profile, next to Fabric API.
 3. Start the game and press **Right Shift** in a world (or type `/reaper`).
 
@@ -190,7 +192,8 @@ frames per second.
 ## Build from source
 
 See [BUILD.md](BUILD.md). In short: install JDK 25, run `./gradlew build` (`gradlew.bat build` on Windows), take
-`build/libs/reaper-client-2.0.0.jar`.
+`build/libs/reaper-client-2.0.1.jar`. Without a JDK, push the folder to a GitHub repository and let the included
+workflow build it (BUILD.md section 1b).
 
 ## Credits and licence
 
