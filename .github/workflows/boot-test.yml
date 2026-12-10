@@ -13,7 +13,7 @@ name: boot-test
 
 on:
   push:
-    branches-ignore: [ci-output, ci-boot]
+    branches-ignore: [ci-output, ci-output-1.21.11, ci-boot, ci-boot-1.21.11]
   workflow_dispatch:
 
 permissions:
@@ -55,7 +55,24 @@ jobs:
             java -version 2>&1
             command -v xvfb-run || echo "xvfb-run: not found"
           } 2>&1 | tee boot-log.txt
-          ./gradlew runClientGameTest --stacktrace --console=plain 2>&1 | tee -a boot-log.txt
+          # Maven Central and others sometimes answer "429 Too Many Requests" to GitHub's shared machines. Such a download
+          # problem is tried again (up to 3 times); a compile or test failure is never retried.
+          gradle_retry() {
+            local log="$1"; shift
+            local attempt rc
+            for attempt in 1 2 3; do
+              ./gradlew "$@" 2>&1 | tee -a "$log"
+              rc=${PIPESTATUS[0]}
+              [ "$rc" -eq 0 ] && return 0
+              if [ "$attempt" -lt 3 ] && tail -n 400 "$log" | grep -qE "Received status code (429|5[0-9]{2})|Could not GET|Could not HEAD|Connection reset|Read timed out|Connect timed out|Remote host terminated"; then
+                echo "::warning::download problem, trying again in 60 s (attempt $attempt of 3)"
+                sleep 60
+              else
+                return "$rc"
+              fi
+            done
+          }
+          gradle_retry boot-log.txt runClientGameTest --stacktrace --console=plain
 
       - name: collect logs and screenshots
         if: always()

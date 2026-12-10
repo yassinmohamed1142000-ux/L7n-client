@@ -1,0 +1,88 @@
+// Reaper Client for Minecraft 1.21.11. Build with ./gradlew build ; the finished mod is build/libs/reaper-client-mc1.21.11-<version>.jar
+// (not the -sources jar). See ../BUILD.md.
+//
+// Minecraft 1.21.11 is obfuscated: Loom's "remap" plugin develops against Mojang's names and writes a jar with Fabric's
+// intermediary names (remapJar). The Minecraft-free core (com.reaper.client.core) and the assets are NOT copied into this
+// folder: they are taken from ../src/main (the 26.1 build) at build time, so both versions share them.
+
+plugins {
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings loom.officialMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+// Shared with the 26.1 build: the Minecraft-free core (Java) and the assets (textures, language file).
+def syncSharedJava = tasks.register('syncSharedJava', Sync) {
+	into layout.buildDirectory.dir('generated/shared/java')
+	from('../src/main/java') {
+		include 'com/reaper/client/core/**'
+	}
+}
+def syncSharedAssets = tasks.register('syncSharedAssets', Sync) {
+	into layout.buildDirectory.dir('generated/shared/resources')
+	from('../src/main/resources') {
+		include 'assets/**'
+	}
+}
+sourceSets.main.java.srcDir(syncSharedJava)
+sourceSets.main.resources.srcDir(syncSharedAssets)
+
+// Development-only smoke test: ./gradlew runClientGameTest starts the real game with the mod (Fabric API client gametest),
+// opens a world, drives the menu, zoom and /reaper status, and leaves screenshots in build/run/clientGameTest/screenshots.
+// The test lives in src/gametest and is never part of the mod jar. No dedicated server is started, so no EULA is involved.
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "reaper-gametest"
+		enableGameTests = false
+		enableClientGameTests = true
+	}
+}
+
+processResources {
+	inputs.property "version", project.version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": inputs.properties.version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	// Minecraft 1.21.11 runs on Java 21.
+	it.options.release = 21
+	it.options.encoding = "UTF-8"
+	// ./gradlew build -PallErrors  lets javac carry on after the first group of errors and list every one of them.
+	if (project.hasProperty('allErrors')) {
+		it.options.compilerArgs.addAll(['-XDshould-stop.ifError=FLOW', '-Xmaxerrs', '500'])
+	}
+}
+
+java {
+	// Loom attaches the sources jar to the build when this is present.
+	withSourcesJar()
+
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+}
+
+jar {
+	def archiveName = project.archives_base_name
+	inputs.property "archiveName", archiveName
+
+	// The licence text travels with the jar (GPL-3.0-or-later).
+	from("../LICENSE") {
+		rename { "${it}_${archiveName}" }
+	}
+}

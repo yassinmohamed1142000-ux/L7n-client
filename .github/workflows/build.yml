@@ -1,14 +1,17 @@
-# Builds the Reaper Client jar on GitHub's servers (they have JDK 25 and network access) and keeps it as a download.
+# Builds the Reaper Client jars on GitHub's servers (they have JDK 25 and network access) and keeps them as downloads.
+# Two jars come out, one per Minecraft version:
+#   * mc26.1     the project in the repository root                  -> reaper-client-mc26.1-<version>.jar
+#   * mc1.21.11  the separate build in the folder mc-1.21.11         -> reaper-client-mc1.21.11-<version>.jar
 #
 # It works with either layout of the repository:
-#   * the project's own files in the repository root (build.gradle, src/, ...), or
+#   * the project's own files in the repository root (build.gradle, mc-1.21.11/, src/, ...), or
 #   * a ZIP of the project in the root (Reaper-Client-<version>.zip), which is unpacked first (the newest one is used).
 #
 # It runs on every push and by hand: GitHub -> Actions -> "build" -> "Run workflow".
-# When the run is green, open it and download the artifact "reaper-client-jar" at the bottom of the page: a ZIP that holds
-# reaper-client-<version>.jar. Unpack it and put the jar into the mods folder.
-# The jar, the complete build log and a short STATUS.txt are also copied to a branch called "ci-output", so they can be
-# read without opening the run (https://github.com/<owner>/<repo>/tree/ci-output). That branch is rewritten on every run.
+# When a run is green, open it and download the artifacts "reaper-client-jar-mc26.1" and "reaper-client-jar-mc1.21.11" at the
+# bottom of the page: each is a ZIP that holds the jar. Unpack it and put the jar into the mods folder.
+# The jars, the complete build logs and a short STATUS.txt are also copied to the branches "ci-output" (26.1) and
+# "ci-output-1.21.11", so they can be read without opening the run. Those branches are rewritten on every run.
 #
 # Steps and action versions follow the workflow of Fabric's own example mod for Minecraft 26.1.2.
 # The jar is kept before the tests run, so a failing test never costs you the jar.
@@ -17,11 +20,11 @@ name: build
 
 on:
   push:
-    branches-ignore: [ci-output]
+    branches-ignore: [ci-output, ci-output-1.21.11, ci-boot, ci-boot-1.21.11]
   pull_request:
   workflow_dispatch:
 
-# "contents: write" is only used to write the branch "ci-output" (see the last steps). Pull requests from forks get a
+# "contents: write" is only used to write the branches "ci-output*" (see the last steps). Pull requests from forks get a
 # read-only token regardless, and skip that step.
 permissions:
   contents: write
@@ -32,8 +35,19 @@ concurrency:
 
 jobs:
   build:
+    name: build (${{ matrix.name }})
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: mc26.1
+            dir: "."
+            out_branch: ci-output
+          - name: mc1.21.11
+            dir: mc-1.21.11
+            out_branch: ci-output-1.21.11
     defaults:
       run:
         shell: bash
@@ -44,7 +58,7 @@ jobs:
       - name: find the project (root folder or a ZIP in the root)
         run: |
           if [ -f build.gradle ]; then
-            echo "PROJECT_DIR=." >> "$GITHUB_ENV"
+            root=.
             echo "The project files are in the repository root."
           else
             zip=$(ls -1 Reaper-Client-*.zip 2>/dev/null | sort -V | tail -n 1 || true)
@@ -55,12 +69,18 @@ jobs:
             echo "Unpacking $zip"
             mkdir -p _project
             unzip -q -o "$zip" -d _project
-            gradle_file=$(find _project -maxdepth 3 -name build.gradle | head -n 1)
+            gradle_file=$(find _project -maxdepth 3 -name build.gradle -not -path '*/mc-1.21.11/*' | head -n 1)
             if [ -z "$gradle_file" ]; then
               echo "::error::There is no build.gradle inside $zip."
               exit 1
             fi
-            echo "PROJECT_DIR=$(dirname "$gradle_file")" >> "$GITHUB_ENV"
+            root=$(dirname "$gradle_file")
+          fi
+          echo "PROJECT_DIR=$root" >> "$GITHUB_ENV"
+          echo "BUILD_DIR=$root/${{ matrix.dir }}" >> "$GITHUB_ENV"
+          if [ ! -f "$root/${{ matrix.dir }}/build.gradle" ]; then
+            echo "::error::There is no build.gradle in $root/${{ matrix.dir }}."
+            exit 1
           fi
 
       - name: validate gradle wrapper
@@ -73,61 +93,123 @@ jobs:
           distribution: 'microsoft'
 
       - name: make gradle wrapper executable
-        run: chmod +x "$PROJECT_DIR/gradlew"
+        run: chmod +x "$BUILD_DIR/gradlew"
 
       - name: build the jar
         id: build
         continue-on-error: true
         run: |
-          cd "$PROJECT_DIR"
+          cd "$BUILD_DIR"
           {
+            echo "variant: ${{ matrix.name }}"
             echo "commit: $GITHUB_SHA"
             java -version 2>&1
             ./gradlew --version
           } 2>&1 | tee "$GITHUB_WORKSPACE/build-log.txt"
-          ./gradlew build -PallErrors --stacktrace --console=plain 2>&1 | tee -a "$GITHUB_WORKSPACE/build-log.txt"
+          # Maven Central and others sometimes answer "429 Too Many Requests" to GitHub's shared machines. Such a download
+          # problem is tried again (up to 3 times); a compile or test failure is never retried.
+          gradle_retry() {
+            local log="$1"; shift
+            local attempt rc
+            for attempt in 1 2 3; do
+              ./gradlew "$@" 2>&1 | tee -a "$log"
+              rc=${PIPESTATUS[0]}
+              [ "$rc" -eq 0 ] && return 0
+              if [ "$attempt" -lt 3 ] && tail -n 400 "$log" | grep -qE "Received status code (429|5[0-9]{2})|Could not GET|Could not HEAD|Connection reset|Read timed out|Connect timed out|Remote host terminated"; then
+                echo "::warning::download problem, trying again in 60 s (attempt $attempt of 3)"
+                sleep 60
+              else
+                return "$rc"
+              fi
+            done
+          }
+          gradle_retry "$GITHUB_WORKSPACE/build-log.txt" build -PallErrors --stacktrace --console=plain
 
       - name: keep the jar
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: reaper-client-jar
+          name: reaper-client-jar-${{ matrix.name }}
           path: |
-            ${{ env.PROJECT_DIR }}/build/libs/*.jar
-            !${{ env.PROJECT_DIR }}/build/libs/*-sources.jar
+            ${{ env.BUILD_DIR }}/build/libs/*.jar
+            !${{ env.BUILD_DIR }}/build/libs/*-sources.jar
           if-no-files-found: warn
 
       - name: run the Minecraft-free tests
         id: tests
+        if: matrix.dir == '.'
         continue-on-error: true
         run: |
-          cd "$PROJECT_DIR"
-          ./gradlew coreTests --stacktrace --console=plain 2>&1 | tee "$GITHUB_WORKSPACE/core-tests-log.txt"
+          cd "$BUILD_DIR"
+          # Same retry as above.
+          gradle_retry() {
+            local log="$1"; shift
+            local attempt rc
+            for attempt in 1 2 3; do
+              ./gradlew "$@" 2>&1 | tee -a "$log"
+              rc=${PIPESTATUS[0]}
+              [ "$rc" -eq 0 ] && return 0
+              if [ "$attempt" -lt 3 ] && tail -n 400 "$log" | grep -qE "Received status code (429|5[0-9]{2})|Could not GET|Could not HEAD|Connection reset|Read timed out|Connect timed out|Remote host terminated"; then
+                echo "::warning::download problem, trying again in 60 s (attempt $attempt of 3)"
+                sleep 60
+              else
+                return "$rc"
+              fi
+            done
+          }
+          gradle_retry "$GITHUB_WORKSPACE/core-tests-log.txt" coreTests --stacktrace --console=plain
+
+      # Only for the 1.21.11 build while its game layer is being ported: lists the members of the game classes that the stubs in
+      # tools/api-stubs name, as the real, deobfuscated Minecraft jar has them (javap), plus the names of all its classes.
+      - name: list the real game API (javap)
+        if: always() && matrix.dir != '.'
+        continue-on-error: true
+        run: |
+          out="$GITHUB_WORKSPACE/api-dump.txt"
+          : > "$out"
+          jar=""
+          while IFS= read -r j; do
+            if unzip -Z1 "$j" 2>/dev/null | grep -qx 'net/minecraft/client/Minecraft.class'; then jar="$j"; break; fi
+          done < <(find "$HOME/.gradle/caches" "$BUILD_DIR/.gradle" -name '*.jar' -size +5M 2>/dev/null)
+          echo "minecraft jar: $jar" >> "$out"
+          if [ -z "$jar" ]; then exit 0; fi
+          unzip -Z1 "$jar" | grep '\.class$' | sed 's/\.class$//; s#/#.#g' | grep '^net\.minecraft' | sort > "$GITHUB_WORKSPACE/classes.txt"
+          wc -l "$GITHUB_WORKSPACE/classes.txt" >> "$out"
+          for f in $(cd "$PROJECT_DIR/tools/api-stubs/src" && find net/minecraft -name '*.java' | sort); do
+            c=$(echo "${f%.java}" | tr / .)
+            echo "=== $c" >> "$out"
+            javap -p -cp "$jar" "$c" >> "$out" 2>&1 || true
+            for n in $(unzip -Z1 "$jar" | grep -F "$(echo "$c" | tr . /)\$" | sed 's/\.class$//; s#/#.#g'); do
+              echo "--- $n" >> "$out"
+              javap -p -cp "$jar" "$n" >> "$out" 2>&1 || true
+            done
+          done
 
       - name: summary
         if: always()
         run: |
           {
-            echo "### Reaper Client build"
+            echo "### Reaper Client build (${{ matrix.name }})"
             echo ""
             echo "* build: **${{ steps.build.outcome }}**"
             echo "* core tests: **${{ steps.tests.outcome }}**"
             echo ""
             echo "Jar files:"
-            ls -l "$PROJECT_DIR"/build/libs/*.jar 2>/dev/null | grep -v -- "-sources" | sed 's/^/    /' || echo "    (none)"
+            ls -l "$BUILD_DIR"/build/libs/*.jar 2>/dev/null | grep -v -- "-sources" | sed 's/^/    /' || echo "    (none)"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: copy the result to the branch ci-output
+      - name: copy the result to the branch ${{ matrix.out_branch }}
         if: always() && github.event_name != 'pull_request'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           out=$(mktemp -d)
-          cp build-log.txt core-tests-log.txt "$out"/ 2>/dev/null || true
-          for j in "$PROJECT_DIR"/build/libs/*.jar; do
+          cp build-log.txt core-tests-log.txt api-dump.txt classes.txt "$out"/ 2>/dev/null || true
+          for j in "$BUILD_DIR"/build/libs/*.jar; do
             case "$j" in *-sources.jar) ;; *) [ -f "$j" ] && cp "$j" "$out"/ ;; esac
           done
           {
+            echo "variant:   ${{ matrix.name }}"
             echo "commit:    $GITHUB_SHA"
             echo "ref:       $GITHUB_REF_NAME"
             echo "run:       $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
@@ -138,15 +220,15 @@ jobs:
             ls -l "$out"
           } > "$out/STATUS.txt"
           cd "$out"
-          git init -q -b ci-output
+          git init -q -b ${{ matrix.out_branch }}
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -q -m "build output of $GITHUB_SHA"
-          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-output
+          git commit -q -m "build output of $GITHUB_SHA (${{ matrix.name }})"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ${{ matrix.out_branch }}
 
       - name: fail the run if the build or the tests failed
         if: steps.build.outcome == 'failure' || steps.tests.outcome == 'failure'
         run: |
-          echo "::error::build: ${{ steps.build.outcome }}, core tests: ${{ steps.tests.outcome }}. See build-log.txt on the branch ci-output or the log above."
+          echo "::error::build: ${{ steps.build.outcome }}, core tests: ${{ steps.tests.outcome }}. See build-log.txt on the branch ${{ matrix.out_branch }} or the log above."
           exit 1
