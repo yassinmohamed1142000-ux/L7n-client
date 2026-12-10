@@ -85,7 +85,7 @@ jobs:
             java -version 2>&1
             ./gradlew --version
           } 2>&1 | tee "$GITHUB_WORKSPACE/build-log.txt"
-          ./gradlew build --stacktrace --console=plain 2>&1 | tee -a "$GITHUB_WORKSPACE/build-log.txt"
+          ./gradlew build -PallErrors --stacktrace --console=plain 2>&1 | tee -a "$GITHUB_WORKSPACE/build-log.txt"
 
       - name: keep the jar
         if: always()

@@ -497,10 +497,10 @@ Used by: `mc/Game.java`, `mc/ReaperCommands.java`
 Class seen in: wurst: src/main/java/net/wurstclient/hacks/HealthTagsHack.java
 
 
-#### `net.minecraft.Util`
+#### `net.minecraft.util.Util`
 
 Used by: `mc/Game.java`  
-Class seen in: **no reference imports it**
+Class seen in: wurst, malilib, modmenu, sodium: `import net.minecraft.util.Util;` (the 2.0.0 stub and import said `net.minecraft.Util`, which does not exist in 26.1.2; found by the first real compile, 2026-12-10)
 
 | Member (as the stub declares it) | Result | Reference line (project: file:line) |
 |---|---|---|

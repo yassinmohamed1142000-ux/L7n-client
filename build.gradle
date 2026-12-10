@@ -37,6 +37,11 @@ tasks.withType(JavaCompile).configureEach {
 	// Minecraft 26.1 runs on Java 25.
 	it.options.release = 25
 	it.options.encoding = "UTF-8"
+	// ./gradlew build -PallErrors  lets javac carry on after the first group of errors and list every one of them
+	// (without it javac stops after missing imports, and the next group only shows up after those are fixed).
+	if (project.hasProperty('allErrors')) {
+		it.options.compilerArgs.addAll(['-XDshould-stop.ifError=FLOW', '-Xmaxerrs', '500'])
+	}
 }
 
 java {
