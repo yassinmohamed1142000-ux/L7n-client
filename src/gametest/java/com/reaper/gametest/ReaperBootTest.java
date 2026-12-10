@@ -39,7 +39,8 @@ public class ReaperBootTest implements FabricClientGameTest {
             context.waitFor(ReaperBootTest::reaperScreenOpen, 100);
             context.waitTicks(10);
             context.takeScreenshot("reaper-03-menu");
-            LOG.info("Menu opened: {}", context.computeOnClient(mc -> mc.screen.getClass().getName()));
+            String screenClass = context.computeOnClient(mc -> mc.screen.getClass().getName());
+            LOG.info("Menu opened: {}", screenClass);
             context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
             context.waitFor(mc -> mc.screen == null, 100);
 
