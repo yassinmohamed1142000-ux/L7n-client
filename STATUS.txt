@@ -1,0 +1,13 @@
+variant:   mc1.21.11
+commit:    0bacbdfbc39b629edccf07c553ccfc28352367bb
+ref:       reaper-2.0.1
+run:       https://github.com/yassinmohamed1142000-ux/L7n-client/actions/runs/48655171545
+build:     failure
+coreTests: skipped
+date:      2026-12-10T21:48:48Z
+
+total 1176
+-rw-r--r-- 1 runner runner    258 Dec 10 21:48 STATUS.txt
+-rw-r--r-- 1 runner runner 587552 Dec 10 21:48 api-dump.txt
+-rw-r--r-- 1 runner runner  51154 Dec 10 21:48 build-log.txt
+-rw-r--r-- 1 runner runner 555164 Dec 10 21:48 classes.txt

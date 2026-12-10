@@ -1,0 +1,681 @@
+variant: mc1.21.11
+commit: 0bacbdfbc39b629edccf07c553ccfc28352367bb
+openjdk version "25.0.5.0.2" 2026-10-22 LTS
+OpenJDK Runtime Environment Microsoft-15804669 (build 25.0.5.0.2+1-LTS)
+OpenJDK 64-Bit Server VM Microsoft-15804669 (build 25.0.5.0.2+1-LTS, mixed mode, sharing)
+Fetching distribution.
+Downloading https://services.gradle.org/distributions/gradle-9.8.2-bin.zip
+..............10%..............20%...............30%..............40%...............50%..............60%...............70%..............80%...............90%..............100%
+
+Welcome to Gradle 9.8.2!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.2/release-notes.html
+
+
+------------------------------------------------------------
+Gradle 9.8.2
+------------------------------------------------------------
+
+Build time:    2026-10-19 16:29:26 UTC
+Revision:      8de7bcf76e785507ad92f0741ab9235a430c95e6
+
+Kotlin:        2.4.10
+Groovy:        4.0.33
+Ant:           Apache Ant(TM) version 1.10.17 compiled on April 6 2026
+Launcher JVM:  25.0.5.0.2 (Microsoft 25.0.5.0.2+1-LTS)
+Daemon JVM:    /opt/hostedtoolcache/Java_Microsoft_jdk/25.0.5-0.2/x64 (no Daemon JVM specified, using current Java home)
+OS:            Linux 7.0.0-1020-azure amd64
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+
+> Configure project :
+Fabric Loom: 1.19.7
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Using of the official minecraft mappings is at your own risk!
+Please make sure to read and understand the following license:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# (c) 2020 Microsoft Corporation. These mappings are provided "as-is" and you bear the risk of using them. You may copy and use the mappings for development purposes, but you may not redistribute the mappings complete and unmodified. Microsoft makes no warranties, express or implied, with respect to the mappings provided here.  Use and modification of this document or the source code (in any form) of Minecraft: Java Edition is governed by the Minecraft End User License Agreement available at https://account.mojang.com/documents/minecraft_eula.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Cannot remap modifiers because it does not exist in any of the targets [] or their parents.
+
+> Task :syncSharedJava
+
+> Task :compileJava
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/Game.java:32: error: cannot find symbol
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+                               ^
+  symbol:   class GuiGraphicsExtractor
+  location: package net.minecraft.client.gui
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/McCanvas.java:6: error: cannot find symbol
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+                               ^
+  symbol:   class GuiGraphicsExtractor
+  location: package net.minecraft.client.gui
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/GameData.java:6: error: package net.fabricmc.fabric.api.client.keymapping.v1 does not exist
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+                                                   ^
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/InventoryTools.java:19: error: cannot find symbol
+import net.minecraft.world.inventory.ContainerInput;
+                                    ^
+  symbol:   class ContainerInput
+  location: package net.minecraft.world.inventory
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/Game.java:232: error: cannot find symbol
+    private static void renderHud(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+                                  ^
+  symbol:   class GuiGraphicsExtractor
+  location: class Game
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/Game.java:256: error: cannot find symbol
+    private static void crosshair(HudElement vanilla, GuiGraphicsExtractor graphics, DeltaTracker delta) {
+                                                      ^
+  symbol:   class GuiGraphicsExtractor
+  location: class Game
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/Game.java:267: error: cannot find symbol
+    private static boolean drawOwnCrosshair(GuiGraphicsExtractor graphics) {
+                                            ^
+  symbol:   class GuiGraphicsExtractor
+  location: class Game
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/McCanvas.java:20: error: cannot find symbol
+    private GuiGraphicsExtractor g;
+            ^
+  symbol:   class GuiGraphicsExtractor
+  location: class McCanvas
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/McCanvas.java:27: error: cannot find symbol
+    void begin(GuiGraphicsExtractor extractor) {
+               ^
+  symbol:   class GuiGraphicsExtractor
+  location: class McCanvas
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/ReaperScreen.java:6: error: cannot find symbol
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+                               ^
+  symbol:   class GuiGraphicsExtractor
+  location: package net.minecraft.client.gui
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/ReaperScreen.java:42: error: cannot find symbol
+    public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks) {
+                                   ^
+  symbol:   class GuiGraphicsExtractor
+  location: class ReaperScreen
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/ReaperScreen.java:58: error: cannot find symbol
+    public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float deltaTicks) {
+                                  ^
+  symbol:   class GuiGraphicsExtractor
+  location: class ReaperScreen
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/ReaperCommands.java:9: error: cannot find symbol
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+                                                ^
+  symbol:   class ClientCommands
+  location: package net.fabricmc.fabric.api.client.command.v2
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/ClientKeys.java:4: error: package net.fabricmc.fabric.api.client.keymapping.v1 does not exist
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+                                                   ^
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mixin/ChatComponentMixin.java:7: error: cannot find symbol
+import net.minecraft.client.multiplayer.chat.GuiMessageSource;
+                                            ^
+  symbol:   class GuiMessageSource
+  location: package net.minecraft.client.multiplayer.chat
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mixin/ChatComponentMixin.java:8: error: cannot find symbol
+import net.minecraft.client.multiplayer.chat.GuiMessageTag;
+                                            ^
+  symbol:   class GuiMessageTag
+  location: package net.minecraft.client.multiplayer.chat
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mixin/ChatComponentMixin.java:24: error: cannot find symbol
+    private void reaper$stamp(Component unused, MessageSignature signature, GuiMessageSource source, GuiMessageTag tag,
+                                                                            ^
+  symbol:   class GuiMessageSource
+  location: class ChatComponentMixin
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mixin/ChatComponentMixin.java:24: error: cannot find symbol
+    private void reaper$stamp(Component unused, MessageSignature signature, GuiMessageSource source, GuiMessageTag tag,
+                                                                                                     ^
+  symbol:   class GuiMessageTag
+  location: class ChatComponentMixin
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/Game.java:126: error: cannot find symbol
+                client.player.sendSystemMessage(Component.literal("[Reaper] Reaper could not start and is off (" + t.getClass().getSimpleName()
+                             ^
+  symbol:   method sendSystemMessage(MutableComponent)
+  location: variable player of type LocalPlayer
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/Game.java:479: error: cannot find symbol
+                m.player.sendSystemMessage(Component.literal("[Reaper] ").withStyle(ChatFormatting.AQUA).append(Component.literal(text).withStyle(colour)));
+                        ^
+  symbol:   method sendSystemMessage(MutableComponent)
+  location: variable player of type LocalPlayer
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/GameData.java:147: error: cannot find symbol
+        d.dayTime = Math.floorMod(level.getOverworldClockTime(), 24000L);
+                                       ^
+  symbol:   method getOverworldClockTime()
+  location: variable level of type ClientLevel
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/GameData.java:172: error: cannot find symbol
+            String s = KeyMappingHelper.getBoundKeyOf(mapping).getDisplayName().getString();
+                       ^
+  symbol:   variable KeyMappingHelper
+  location: class GameData
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/InventoryTools.java:61: error: cannot find symbol
+        Screens.getWidgets(screen).add(button);
+               ^
+  symbol:   method getWidgets(Screen)
+  location: class Screens
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/InventoryTools.java:75: error: cannot find symbol
+        var widgets = Screens.getWidgets(screen);
+                             ^
+  symbol:   method getWidgets(AbstractContainerScreen<CAP#1>)
+  location: class Screens
+  where CAP#1 is a fresh type-variable:
+    CAP#1 extends AbstractContainerMenu from capture of ?
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/InventoryTools.java:177: error: cannot find symbol
+                mc.gameMode.handleContainerInput(menu.containerId, sortBlock[position], 0, ContainerInput.PICKUP, mc.player);
+                                                                                           ^
+  symbol:   variable ContainerInput
+  location: class InventoryTools
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/ReaperScreen.java:41: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/ReaperScreen.java:57: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/ReaperCommands.java:31: error: cannot find symbol
+        dispatcher.register(ClientCommands.literal("reaper")
+                            ^
+  symbol:   variable ClientCommands
+  location: class ReaperCommands
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/ReaperCommands.java:33: error: cannot find symbol
+                .then(ClientCommands.argument("args", StringArgumentType.greedyString())
+                      ^
+  symbol:   variable ClientCommands
+  location: class ReaperCommands
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/ClientKeys.java:28: error: cannot find symbol
+        return KeyMappingHelper.registerKeyMapping(new KeyMapping(name, InputConstants.Type.KEYSYM, key, category));
+               ^
+  symbol:   variable KeyMappingHelper
+  location: class ClientKeys
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/ClientKeys.java:50: error: cannot find symbol
+            return KeyMappingHelper.getBoundKeyOf(menu).getValue();
+                   ^
+  symbol:   variable KeyMappingHelper
+  location: class ClientKeys
+31 errors
+
+> Task :compileJava FAILED
+
+[Incubating] Problems report is available at: file:///home/runner/work/L7n-client/L7n-client/mc-1.21.11/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
+> Compilation failed; see the compiler output below.
+  /home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/Game.java:32: error: cannot find symbol
+  import net.minecraft.client.gui.GuiGraphicsExtractor;
+                                 ^
+    symbol:   class GuiGraphicsExtractor
+    location: package net.minecraft.client.gui
+  /home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/McCanvas.java:6: error: cannot find symbol
+  import net.minecraft.client.gui.GuiGraphicsExtractor;
+                                 ^
+    symbol:   class GuiGraphicsExtractor
+    location: package net.minecraft.client.gui
+  /home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/InventoryTools.java:19: error: cannot find symbol
+  import net.minecraft.world.inventory.ContainerInput;
+                                      ^
+    symbol:   class ContainerInput
+    location: package net.minecraft.world.inventory
+  /home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/Game.java:232: error: cannot find symbol
+      private static void renderHud(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+                                    ^
+    symbol:   class GuiGraphicsExtractor
+    location: class Game
+  /home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/Game.java:256: error: cannot find symbol
+      private static void crosshair(HudElement vanilla, GuiGraphicsExtractor graphics, DeltaTracker delta) {
+                                                        ^
+    symbol:   class GuiGraphicsExtractor
+    location: class Game
+  /home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/Game.java:267: error: cannot find symbol
+      private static boolean drawOwnCrosshair(GuiGraphicsExtractor graphics) {
+                                              ^
+    symbol:   class GuiGraphicsExtractor
+    location: class Game
+  /home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/McCanvas.java:20: error: cannot find symbol
+      private GuiGraphicsExtractor g;
+              ^
+    symbol:   class GuiGraphicsExtractor
+    location: class McCanvas
+  /home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/McCanvas.java:27: error: cannot find symbol
+      void begin(GuiGraphicsExtractor extractor) {
+                 ^
+    symbol:   class GuiGraphicsExtractor
+    location: class McCanvas
+  /home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/ReaperScreen.java:6: error: cannot find symbol
+  import net.minecraft.client.gui.GuiGraphicsExtractor;
+                                 ^
+    symbol:   class GuiGraphicsExtractor
+    location: package net.minecraft.client.gui
+  /home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/ReaperScreen.java:42: error: cannot find symbol
+      public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks) {
+                                     ^
+    symbol:   class GuiGraphicsExtractor
+    location: class ReaperScreen
+  /home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/ReaperScreen.java:58: error: cannot find symbol
+      public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float deltaTicks) {
+                                    ^
+    symbol:   class GuiGraphicsExtractor
+    location: class ReaperScreen
+  /home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/ReaperCommands.java:9: error: cannot find symbol
+  import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+                                                  ^
+    symbol:   class ClientCommands
+    location: package net.fabricmc.fabric.api.client.command.v2
+  /home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mixin/ChatComponentMixin.java:7: error: cannot find symbol
+  import net.minecraft.client.multiplayer.chat.GuiMessageSource;
+                                              ^
+    symbol:   class GuiMessageSource
+    location: package net.minecraft.client.multiplayer.chat
+  /home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mixin/ChatComponentMixin.java:8: error: cannot find symbol
+  import net.minecraft.client.multiplayer.chat.GuiMessageTag;
+                                              ^
+    symbol:   class GuiMessageTag
+    location: package net.minecraft.client.multiplayer.chat
+  /home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mixin/ChatComponentMixin.java:24: error: cannot find symbol
+      private void reaper$stamp(Component unused, MessageSignature signature, GuiMessageSource source, GuiMessageTag tag,
+                                                                              ^
+    symbol:   class GuiMessageSource
+    location: class ChatComponentMixin
+  /home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mixin/ChatComponentMixin.java:24: error: cannot find symbol
+      private void reaper$stamp(Component unused, MessageSignature signature, GuiMessageSource source, GuiMessageTag tag,
+                                                                                                       ^
+    symbol:   class GuiMessageTag
+    location: class ChatComponentMixin
+  /home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/GameData.java:172: error: cannot find symbol
+              String s = KeyMappingHelper.getBoundKeyOf(mapping).getDisplayName().getString();
+                         ^
+    symbol:   variable KeyMappingHelper
+    location: class GameData
+  /home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/InventoryTools.java:177: error: cannot find symbol
+                  mc.gameMode.handleContainerInput(menu.containerId, sortBlock[position], 0, ContainerInput.PICKUP, mc.player);
+                                                                                             ^
+    symbol:   variable ContainerInput
+    location: class InventoryTools
+  /home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/ReaperCommands.java:31: error: cannot find symbol
+          dispatcher.register(ClientCommands.literal("reaper")
+                              ^
+    symbol:   variable ClientCommands
+    location: class ReaperCommands
+  /home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/ReaperCommands.java:33: error: cannot find symbol
+                  .then(ClientCommands.argument("args", StringArgumentType.greedyString())
+                        ^
+    symbol:   variable ClientCommands
+    location: class ReaperCommands
+  /home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/ClientKeys.java:28: error: cannot find symbol
+          return KeyMappingHelper.registerKeyMapping(new KeyMapping(name, InputConstants.Type.KEYSYM, key, category));
+                 ^
+    symbol:   variable KeyMappingHelper
+    location: class ClientKeys
+  /home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/ClientKeys.java:50: error: cannot find symbol
+              return KeyMappingHelper.getBoundKeyOf(menu).getValue();
+                     ^
+    symbol:   variable KeyMappingHelper
+    location: class ClientKeys
+  /home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/GameData.java:6: error: package net.fabricmc.fabric.api.client.keymapping.v1 does not exist
+  import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+                                                     ^
+  /home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/ClientKeys.java:4: error: package net.fabricmc.fabric.api.client.keymapping.v1 does not exist
+  import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+                                                     ^
+  /home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/Game.java:126: error: cannot find symbol
+                  client.player.sendSystemMessage(Component.literal("[Reaper] Reaper could not start and is off (" + t.getClass().getSimpleName()
+                               ^
+    symbol:   method sendSystemMessage(MutableComponent)
+    location: variable player of type LocalPlayer
+  /home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/Game.java:479: error: cannot find symbol
+                  m.player.sendSystemMessage(Component.literal("[Reaper] ").withStyle(ChatFormatting.AQUA).append(Component.literal(text).withStyle(colour)));
+                          ^
+    symbol:   method sendSystemMessage(MutableComponent)
+    location: variable player of type LocalPlayer
+  /home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/GameData.java:147: error: cannot find symbol
+          d.dayTime = Math.floorMod(level.getOverworldClockTime(), 24000L);
+                                         ^
+    symbol:   method getOverworldClockTime()
+    location: variable level of type ClientLevel
+  /home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/InventoryTools.java:61: error: cannot find symbol
+          Screens.getWidgets(screen).add(button);
+                 ^
+    symbol:   method getWidgets(Screen)
+    location: class Screens
+  /home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/InventoryTools.java:75: error: cannot find symbol
+          var widgets = Screens.getWidgets(screen);
+                               ^
+    symbol:   method getWidgets(AbstractContainerScreen<CAP#1>)
+    location: class Screens
+    where CAP#1 is a fresh type-variable:
+      CAP#1 extends AbstractContainerMenu from capture of ?
+  /home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/ReaperScreen.java:41: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/ReaperScreen.java:57: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  31 errors
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+* Exception is:
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
+	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.lambda$doExecute$1(DefaultTaskNodeExecutor.java:367)
+	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
+	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.doExecute(DefaultTaskNodeExecutor.java:365)
+	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeTrackingTaskIdentity(DefaultTaskNodeExecutor.java:332)
+	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeFinalizingProperties(DefaultTaskNodeExecutor.java:318)
+	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeSkippingWithNoActions(DefaultTaskNodeExecutor.java:289)
+	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeSkippingOnlyIf(DefaultTaskNodeExecutor.java:272)
+	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeCatchingFailures(DefaultTaskNodeExecutor.java:228)
+	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeWithFallbackOperationId(DefaultTaskNodeExecutor.java:197)
+	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.executeWithLifecycle(DefaultTaskNodeExecutor.java:171)
+	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.access$000(DefaultTaskNodeExecutor.java:67)
+	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor$1.run(DefaultTaskNodeExecutor.java:136)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:30)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:27)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:48)
+	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.execute(DefaultTaskNodeExecutor.java:133)
+	at org.gradle.execution.plan.LocalTaskNode.execute(LocalTaskNode.java:229)
+	at org.gradle.execution.DefaultBuildWorkExecutor.lambda$executePlan$0(DefaultBuildWorkExecutor.java:153)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.lambda$execute$0(DefaultPlanExecutor.java:476)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:475)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:392)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:65)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
+Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/Game.java:32: error: cannot find symbol
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+                               ^
+  symbol:   class GuiGraphicsExtractor
+  location: package net.minecraft.client.gui
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/McCanvas.java:6: error: cannot find symbol
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+                               ^
+  symbol:   class GuiGraphicsExtractor
+  location: package net.minecraft.client.gui
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/GameData.java:6: error: package net.fabricmc.fabric.api.client.keymapping.v1 does not exist
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+                                                   ^
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/InventoryTools.java:19: error: cannot find symbol
+import net.minecraft.world.inventory.ContainerInput;
+                                    ^
+  symbol:   class ContainerInput
+  location: package net.minecraft.world.inventory
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/Game.java:232: error: cannot find symbol
+    private static void renderHud(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+                                  ^
+  symbol:   class GuiGraphicsExtractor
+  location: class Game
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/Game.java:256: error: cannot find symbol
+    private static void crosshair(HudElement vanilla, GuiGraphicsExtractor graphics, DeltaTracker delta) {
+                                                      ^
+  symbol:   class GuiGraphicsExtractor
+  location: class Game
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/Game.java:267: error: cannot find symbol
+    private static boolean drawOwnCrosshair(GuiGraphicsExtractor graphics) {
+                                            ^
+  symbol:   class GuiGraphicsExtractor
+  location: class Game
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/McCanvas.java:20: error: cannot find symbol
+    private GuiGraphicsExtractor g;
+            ^
+  symbol:   class GuiGraphicsExtractor
+  location: class McCanvas
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/McCanvas.java:27: error: cannot find symbol
+    void begin(GuiGraphicsExtractor extractor) {
+               ^
+  symbol:   class GuiGraphicsExtractor
+  location: class McCanvas
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/ReaperScreen.java:6: error: cannot find symbol
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+                               ^
+  symbol:   class GuiGraphicsExtractor
+  location: package net.minecraft.client.gui
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/ReaperScreen.java:42: error: cannot find symbol
+    public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks) {
+                                   ^
+  symbol:   class GuiGraphicsExtractor
+  location: class ReaperScreen
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/ReaperScreen.java:58: error: cannot find symbol
+    public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float deltaTicks) {
+                                  ^
+  symbol:   class GuiGraphicsExtractor
+  location: class ReaperScreen
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/ReaperCommands.java:9: error: cannot find symbol
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+                                                ^
+  symbol:   class ClientCommands
+  location: package net.fabricmc.fabric.api.client.command.v2
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/ClientKeys.java:4: error: package net.fabricmc.fabric.api.client.keymapping.v1 does not exist
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+                                                   ^
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mixin/ChatComponentMixin.java:7: error: cannot find symbol
+import net.minecraft.client.multiplayer.chat.GuiMessageSource;
+                                            ^
+  symbol:   class GuiMessageSource
+  location: package net.minecraft.client.multiplayer.chat
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mixin/ChatComponentMixin.java:8: error: cannot find symbol
+import net.minecraft.client.multiplayer.chat.GuiMessageTag;
+                                            ^
+  symbol:   class GuiMessageTag
+  location: package net.minecraft.client.multiplayer.chat
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mixin/ChatComponentMixin.java:24: error: cannot find symbol
+    private void reaper$stamp(Component unused, MessageSignature signature, GuiMessageSource source, GuiMessageTag tag,
+                                                                            ^
+  symbol:   class GuiMessageSource
+  location: class ChatComponentMixin
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mixin/ChatComponentMixin.java:24: error: cannot find symbol
+    private void reaper$stamp(Component unused, MessageSignature signature, GuiMessageSource source, GuiMessageTag tag,
+                                                                                                     ^
+  symbol:   class GuiMessageTag
+  location: class ChatComponentMixin
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/Game.java:126: error: cannot find symbol
+                client.player.sendSystemMessage(Component.literal("[Reaper] Reaper could not start and is off (" + t.getClass().getSimpleName()
+                             ^
+  symbol:   method sendSystemMessage(MutableComponent)
+  location: variable player of type LocalPlayer
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/Game.java:479: error: cannot find symbol
+                m.player.sendSystemMessage(Component.literal("[Reaper] ").withStyle(ChatFormatting.AQUA).append(Component.literal(text).withStyle(colour)));
+                        ^
+  symbol:   method sendSystemMessage(MutableComponent)
+  location: variable player of type LocalPlayer
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/GameData.java:147: error: cannot find symbol
+        d.dayTime = Math.floorMod(level.getOverworldClockTime(), 24000L);
+                                       ^
+  symbol:   method getOverworldClockTime()
+  location: variable level of type ClientLevel
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/GameData.java:172: error: cannot find symbol
+            String s = KeyMappingHelper.getBoundKeyOf(mapping).getDisplayName().getString();
+                       ^
+  symbol:   variable KeyMappingHelper
+  location: class GameData
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/InventoryTools.java:61: error: cannot find symbol
+        Screens.getWidgets(screen).add(button);
+               ^
+  symbol:   method getWidgets(Screen)
+  location: class Screens
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/InventoryTools.java:75: error: cannot find symbol
+        var widgets = Screens.getWidgets(screen);
+                             ^
+  symbol:   method getWidgets(AbstractContainerScreen<CAP#1>)
+  location: class Screens
+  where CAP#1 is a fresh type-variable:
+    CAP#1 extends AbstractContainerMenu from capture of ?
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/InventoryTools.java:177: error: cannot find symbol
+                mc.gameMode.handleContainerInput(menu.containerId, sortBlock[position], 0, ContainerInput.PICKUP, mc.player);
+                                                                                           ^
+  symbol:   variable ContainerInput
+  location: class InventoryTools
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/ReaperScreen.java:41: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/ReaperScreen.java:57: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/ReaperCommands.java:31: error: cannot find symbol
+        dispatcher.register(ClientCommands.literal("reaper")
+                            ^
+  symbol:   variable ClientCommands
+  location: class ReaperCommands
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/ReaperCommands.java:33: error: cannot find symbol
+                .then(ClientCommands.argument("args", StringArgumentType.greedyString())
+                      ^
+  symbol:   variable ClientCommands
+  location: class ReaperCommands
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/ClientKeys.java:28: error: cannot find symbol
+        return KeyMappingHelper.registerKeyMapping(new KeyMapping(name, InputConstants.Type.KEYSYM, key, category));
+               ^
+  symbol:   variable KeyMappingHelper
+  location: class ClientKeys
+/home/runner/work/L7n-client/L7n-client/mc-1.21.11/src/main/java/com/reaper/client/mc/ClientKeys.java:50: error: cannot find symbol
+            return KeyMappingHelper.getBoundKeyOf(menu).getValue();
+                   ^
+  symbol:   variable KeyMappingHelper
+  location: class ClientKeys
+31 errors
+	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:88)
+	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:49)
+	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
+	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:52)
+	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:38)
+	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:52)
+	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:38)
+	at org.gradle.api.internal.tasks.compile.ModuleApplicationNameWritingCompiler.execute(ModuleApplicationNameWritingCompiler.java:46)
+	at org.gradle.api.internal.tasks.compile.ModuleApplicationNameWritingCompiler.execute(ModuleApplicationNameWritingCompiler.java:36)
+	at org.gradle.jvm.toolchain.internal.DefaultToolchainJavaCompiler.execute(DefaultToolchainJavaCompiler.java:57)
+	at org.gradle.api.tasks.compile.JavaCompile.lambda$createToolchainCompiler$0(JavaCompile.java:213)
+	at org.gradle.api.internal.tasks.compile.CleaningJavaCompiler.execute(CleaningJavaCompiler.java:53)
+	at org.gradle.api.internal.tasks.compile.incremental.IncrementalCompilerFactory.lambda$createRebuildAllCompiler$0(IncrementalCompilerFactory.java:55)
+	at org.gradle.api.internal.tasks.compile.incremental.SelectiveCompiler.execute(SelectiveCompiler.java:70)
+	at org.gradle.api.internal.tasks.compile.incremental.SelectiveCompiler.execute(SelectiveCompiler.java:44)
+	at org.gradle.api.internal.tasks.compile.incremental.IncrementalResultStoringCompiler.execute(IncrementalResultStoringCompiler.java:66)
+	at org.gradle.api.internal.tasks.compile.incremental.IncrementalResultStoringCompiler.execute(IncrementalResultStoringCompiler.java:52)
+	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler$CompileOperation.call(CompileJavaBuildOperationReportingCompiler.java:78)
+	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler$CompileOperation.call(CompileJavaBuildOperationReportingCompiler.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler.execute(CompileJavaBuildOperationReportingCompiler.java:49)
+	at org.gradle.api.tasks.compile.JavaCompile.performCompilation(JavaCompile.java:231)
+	at org.gradle.api.tasks.compile.JavaCompile.performIncrementalCompilation(JavaCompile.java:172)
+	at org.gradle.api.tasks.compile.JavaCompile.compile(JavaCompile.java:157)
+	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:125)
+	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.doExecute(IncrementalTaskAction.java:45)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:51)
+	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.execute(IncrementalTaskAction.java:26)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:29)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:268)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:30)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:27)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:48)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeAction(TaskExecution.java:253)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeActions(TaskExecution.java:236)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeWithPreviousOutputFiles(TaskExecution.java:219)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.execute(TaskExecution.java:185)
+	at org.gradle.internal.execution.steps.ExecuteStep.executeInternal(ExecuteStep.java:167)
+	at org.gradle.internal.execution.steps.ExecuteStep.access$000(ExecuteStep.java:47)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:137)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:134)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:134)
+	at org.gradle.internal.execution.steps.ExecuteStep$Mutable.execute(ExecuteStep.java:80)
+	at org.gradle.internal.execution.steps.CancelExecutionStep.execute(CancelExecutionStep.java:42)
+	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
+	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:51)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:29)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.executeMutable(RemovePreviousOutputsStep.java:67)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.executeMutable(RemovePreviousOutputsStep.java:39)
+	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:42)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:24)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:69)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:46)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.executeMutable(ResolveInputChangesStep.java:39)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.executeMutable(ResolveInputChangesStep.java:28)
+	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:189)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$1(BuildCacheStep.java:76)
+	at org.gradle.internal.Either$Right.fold(Either.java:176)
+	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:74)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:49)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.executeMutable(StoreExecutionStateStep.java:46)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.executeMutable(StoreExecutionStateStep.java:35)
+	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
+	at org.gradle.internal.execution.steps.ResolveMutableCachingStateStep.executeDelegate(ResolveMutableCachingStateStep.java:70)
+	at org.gradle.internal.execution.steps.ResolveMutableCachingStateStep.executeDelegate(ResolveMutableCachingStateStep.java:32)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:69)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:37)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.executeMutable(ResolveChangesStep.java:63)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.executeMutable(ResolveChangesStep.java:34)
+	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+	at org.gradle.internal.execution.steps.ValidateStep$Mutable.executeDelegate(ValidateStep.java:79)
+	at org.gradle.internal.execution.steps.ValidateStep$Mutable.executeDelegate(ValidateStep.java:65)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:105)
+	at org.gradle.internal.execution.steps.ValidateStep$Mutable.execute(ValidateStep.java:65)
+	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.executeMutable(CaptureMutableStateBeforeExecutionStep.java:86)
+	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.execute(CaptureMutableStateBeforeExecutionStep.java:65)
+	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.execute(CaptureMutableStateBeforeExecutionStep.java:45)
+	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeWithNonEmptySources(SkipEmptyMutableWorkStep.java:210)
+	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeMutable(SkipEmptyMutableWorkStep.java:90)
+	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeMutable(SkipEmptyMutableWorkStep.java:53)
+	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.executeMutable(LoadPreviousExecutionStateStep.java:36)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.executeMutable(LoadPreviousExecutionStateStep.java:23)
+	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.executeMutable(HandleStaleOutputsStep.java:77)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.executeMutable(HandleStaleOutputsStep.java:43)
+	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$executeMutable$0(AssignMutableWorkspaceStep.java:34)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:314)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.executeMutable(AssignMutableWorkspaceStep.java:30)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.executeMutable(AssignMutableWorkspaceStep.java:21)
+	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:56)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:38)
+	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:68)
+	at org.gradle.api.internal.tasks.execution.DefaultTaskNodeExecutor.doExecute(DefaultTaskNodeExecutor.java:364)
+	... 25 more
+
+
+BUILD FAILED in 31s
+2 actionable tasks: 2 executed
