@@ -1,51 +1,66 @@
 # Reaper Client
 
-*Formerly "L7N Client".* A client-side quality-of-life mod for **Minecraft Java Edition 26.1.x**, made for **Fabric**.
-Version 2.0.1, licence **GPL-3.0-or-later**.
+*Formerly "L7N Client".* A client-side quality-of-life mod for **Minecraft Java Edition**, made for **Fabric**, in two
+builds that share the same features and the same code except for the thin layer that talks to the game:
+
+| Jar | Minecraft | Java | Fabric API | Source |
+|---|---|---|---|---|
+| `reaper-client-mc26.1-2.0.1.jar` | **26.1.x** (built and run on 26.1.2) | 25 | 0.145.1 or newer | the repository root |
+| `reaper-client-mc1.21.11-2.0.1.jar` | **1.21.11** | 21 | 0.141.7 or newer | the folder `mc-1.21.11/` |
+
+Both need Fabric Loader 0.18.4 or newer. Version 2.0.1, licence **GPL-3.0-or-later**.
 
 Reaper gives you a clean menu, a configurable HUD and a few everyday tools. It is built to be used openly:
 it does not hide from servers, it does not try to get past an anti-cheat, and the cheat-style features of the old
 L7N client are gone (see [Fair play](#fair-play)).
 
+![The Reaper menu in Minecraft 26.1.2](docs/screenshots/mc26.1-menu.png)
+
 ## Read this first: what is tested and what is not
 
-This source tree was written in a workspace that could not download Minecraft, Fabric Loom or JDK 25. So:
+The three rows with a tick were done on GitHub's servers by the workflows in `.github/workflows/` (the real game
+downloaded and run there), and their logs and pictures are kept on the branches `ci-output*` and `ci-boot*`. Nothing was
+tried on a normal desktop with a normal launcher.
 
 | | Status |
 |---|---|
-| The logic (modules, settings, saving, profiles, menu and HUD models, waypoints, sorter, screenshots, chat tools, commands, server rules, Baritone bridge) | **Tested.** 14 suites, 3,947 checks, plain JDK, no game needed. All pass. Run them with `./gradlew coreTests` or `tools/run-core-tests.sh`. |
-| The code that talks to the game (`mc/`, `mixin/`, `ReaperClient`) | **Type-checked only**, against hand-written stand-ins for the game's classes (`tools/check-adapters.sh`). Every game call was also compared with the source of other mods for 26.1.x: [`docs/API-AUDIT.md`](docs/API-AUDIT.md) lists each one with its evidence and what is *not* confirmed. |
-| `./gradlew build` with the real Minecraft 26.1.2 | **Not run.** There is no compiled `.jar` in this package; you build it once, on your machine or with the GitHub workflow in `.github/workflows/build.yml` ([BUILD.md](BUILD.md)). The workflow has not been run either. A compile error in the game layer is possible, and BUILD.md says what to do then. |
-| Running in the game (menu, HUD, keys, zoom, fullbright, crosshair, waypoints, screenshots, sorter, mixins) | **Not done.** [BUILD.md](BUILD.md) has a play-test checklist. |
-| Fabric Loader 0.19.5 and 0.20.1 (next to 0.18.4) | **Checked by reading source only**: the loader, and the Mixin and MixinExtras versions each one bundles. Nothing was run on them. See [`docs/API-AUDIT.md`](docs/API-AUDIT.md) section 4.5. |
-| Mojo Launcher, other launchers, other mods | **Not tested.** Reaper is an ordinary Fabric mod with no launcher-specific code, so any launcher that runs Fabric for 26.1 should load it, but that is an expectation, not a result. |
+| The logic (modules, settings, saving, profiles, menu and HUD models, waypoints, sorter, screenshots, chat tools, commands, server rules, Baritone bridge) | ✅ **Tested.** 14 suites, 3,947 checks, plain JDK, no game needed. All pass (also on GitHub, every build). `./gradlew coreTests` or `tools/run-core-tests.sh`. |
+| Compiling the game layer (`mc/`, `mixin/`, `ReaperClient`) against the real game | ✅ **Done for both versions**: Minecraft 26.1.2 (JDK 25) and 1.21.11, with Fabric Loom 1.19.7 and Gradle 9.8.2. Both builds are green and produce the two jars. The first real compile found one wrong import (`net.minecraft.util.Util`), fixed; the 1.21.11 port needed about 30 renames of game and Fabric API names. |
+| **Starting the real game with Reaper in it, for both versions** | ✅ **Done** (Fabric API client gametest, `src/gametest/`): the game starts and logs `Reaper 2.0.1 is ready (profile "Default", 21 modules)`; a new singleplayer world is created; the HUD draws; **Right Shift opens the Reaper menu** and Esc closes it; **holding Z zooms** (the picture changes) and **turning the mouse wheel then does not move the hotbar, but does after Z is released**; `/reaper status` typed in the chat is answered. Pictures: [`docs/screenshots/`](docs/screenshots). |
+| The mixins | ✅ Mixin wrote the game classes it changed, and the Reaper code is in each of them: `MouseHandler`, `OptionInstance`, `ChatComponent`, `AbstractContainerScreen` (+ its accessor) and, for the zoom, `Camera` (26.1) or `GameRenderer` (1.21.11). A mixin whose target is missing would be silent (they are all optional), so this is the proof that they applied. |
+| Limits of that test | It runs in Loom's development setup, headless (a virtual screen, software rendering, 854 x 480, no sound, no Minecraft account, no server, a few minutes of play). It does not show how the game *feels*, performance, other launchers, other mods, servers, or the Fullbright, crosshair, waypoint, screenshot-manager and inventory-sorter features at work: those are built and wired but nobody has looked at them in the game. The chat hook was not seen working (`/reaper status` says "chat not yet" before the first chat line arrives). |
+| The 1.21.11 jar as a real, obfuscated installation | **Not run.** The jar is remapped by Loom to Fabric's intermediary names; I opened it and checked that every mixin target in it has an intermediary name (for example `class_757.method_3196` for the zoom), and Reaper has no lookup of game members by name that could fail on obfuscated names. But the remapped jar itself was never started. |
+| Fabric Loader 0.19.5 and 0.18.4 | **Not run.** The tests ran on 0.20.1. 0.18.4 and 0.19.5 were checked by reading source only ([`docs/API-AUDIT.md`](docs/API-AUDIT.md) section 4.5). |
+| Mojo Launcher, other launchers, other mods | **Not tested.** Reaper is an ordinary Fabric mod with no launcher-specific code, so any launcher that runs Fabric for these versions should load it, but that is an expectation, not a result. |
 | The Baritone bridge with the real Baritone mod | **Not tested.** Its logic is tested against a stand-in with the same API shape. |
+| Minecraft 26.2, 26.3 and later | **Not supported.** The game's internals change; each needs its own port. |
 
-Nothing below should be read as "verified in the game" until you have done the play-test.
+[BUILD.md](BUILD.md) has a play-test checklist for what the automatic test does not cover. Nothing about those features
+should be read as "verified in the game" until you have done it.
 
-`docs/previews/` holds four pictures of the menu and the HUD that the test suite draws on a headless canvas. They are
-**not screenshots from the game**: the canvas uses a stand-in font and a plain background, so the real look will differ
-in details.
+`docs/previews/` holds four older pictures of the menu and the HUD that the test suite draws on a headless canvas. They
+are **not screenshots from the game** (stand-in font, plain background); the real ones are in `docs/screenshots/`.
 
 ## Requirements
 
-* Minecraft Java Edition **26.1.x** (`fabric.mod.json` asks for `~26.1`; built against, and its game calls checked
-  against, 26.1.2; other 26.1.x patch releases were not audited separately)
-* Java **25** (the game's own runtime for 26.1)
-* Fabric Loader **0.18.4** or newer (0.19.5 and 0.20.1 were checked, by reading their source)
-* Fabric API **0.145.1** or newer (the newest one that exists for plain 26.1; the newest for 26.1.2 is 0.155.3)
+* **26.1 jar:** Minecraft Java Edition **26.1.x** (`fabric.mod.json` asks for `~26.1`; built and run on 26.1.2, other
+  26.1.x patch releases were not tried), Java **25** (the game's own runtime for 26.1), Fabric Loader **0.18.4** or
+  newer, Fabric API **0.145.1** or newer (the newest for plain 26.1; the newest for 26.1.2 is 0.155.3).
+* **1.21.11 jar:** Minecraft Java Edition **1.21.11** exactly, Java **21** or newer, Fabric Loader **0.18.4** or newer,
+  Fabric API **0.141.7** or newer. (Fabric API 0.141.7+1.21.11 is the build the jar was made with and run against; older
+  1.21.11 builds were not compared.)
 * Optional: the separate **Baritone** mod for the same game version (only used by the automation bridge)
 
 ## Install
 
-1. Build the jar (see [BUILD.md](BUILD.md)): `build/libs/reaper-client-2.0.1.jar`. Ignore the `-sources.jar`.
-2. Put it in the `mods` folder of a Fabric 26.1 profile, next to Fabric API.
+1. Get the jar for your Minecraft version: from the build on GitHub (see [BUILD.md](BUILD.md), section 1b) or build it
+   yourself (section 1). Ignore any `-sources.jar`.
+2. Put it in the `mods` folder of a Fabric profile for that version, next to Fabric API.
 3. Start the game and press **Right Shift** in a world (or type `/reaper`).
 
 Reaper writes its files to `config/reaper/` (see [Files](#files)). Nothing else on your disk is touched except the
 screenshots folder you point it at (it reads and, on request, renames or deletes pictures in the game's own
 `screenshots` folder).
-
 ## What is in it
 
 21 modules in five windows. Defaults are chosen to be quiet: only FPS, Coordinates, Direction, Armor Status,
@@ -191,9 +206,10 @@ frames per second.
 
 ## Build from source
 
-See [BUILD.md](BUILD.md). In short: install JDK 25, run `./gradlew build` (`gradlew.bat build` on Windows), take
-`build/libs/reaper-client-2.0.1.jar`. Without a JDK, push the folder to a GitHub repository and let the included
-workflow build it (BUILD.md section 1b).
+See [BUILD.md](BUILD.md). In short: install JDK 25 (Gradle needs it for both builds), then `./gradlew build`
+(`gradlew.bat build` on Windows) in the project folder for the 26.1 jar, `build/libs/reaper-client-mc26.1-2.0.1.jar`,
+and the same inside `mc-1.21.11/` for `build/libs/reaper-client-mc1.21.11-2.0.1.jar`. Without a JDK, push the folder to
+a GitHub repository and let the included workflows build both (BUILD.md section 1b).
 
 ## Credits and licence
 

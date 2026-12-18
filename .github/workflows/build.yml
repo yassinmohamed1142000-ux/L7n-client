@@ -173,11 +173,11 @@ jobs:
           }
           gradle_retry "$GITHUB_WORKSPACE/core-tests-log.txt" coreTests --stacktrace --console=plain
 
-      # Only for the 1.21.11 build while its game layer is being ported: lists the members of the game and Fabric API classes as
-      # the real jars have them (javap): the classes named by tools/api-stubs plus those in tools/api-dump-extra.txt, and the
-      # names of all classes.
+      # Lists the members of the game and Fabric API classes as the real jars have them (javap): the classes named by
+      # tools/api-stubs plus those in tools/api-dump-extra.txt, and the names of all classes. It was written to port the game
+      # layer to 1.21.11 and is kept for both versions, so that a name can always be looked up in the real thing.
       - name: list the real game API (javap)
-        if: always() && matrix.dir != '.'
+        if: always()
         continue-on-error: true
         run: |
           python3 "$PROJECT_DIR/tools/api-dump.py" "$GITHUB_WORKSPACE/api-dump.txt" "$GITHUB_WORKSPACE/classes.txt" \
