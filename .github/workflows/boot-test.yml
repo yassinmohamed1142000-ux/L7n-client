@@ -88,13 +88,19 @@ jobs:
             local attempt rc
             for attempt in 1 2 3; do
               echo "$attempt" > "$GITHUB_WORKSPACE/boot-attempts.txt"
-              ./gradlew "$@" 2>&1 | tee -a "$log"
+              # The output of this attempt goes to its own file, so the searches below see all of it (a pipe into grep -q
+              # fails under pipefail when grep stops early, and a long --stacktrace output hides the cause from tail).
+              # (The steps run with bash -e: without set +e a failing gradlew would end the script here, before any retry.)
+              set +e
+              ./gradlew "$@" 2>&1 | tee "$log.attempt"
               rc=${PIPESTATUS[0]}
+              set -e
+              cat "$log.attempt" >> "$log"
               [ "$rc" -eq 0 ] && return 0
-              if [ "$attempt" -lt 3 ] && tail -n 400 "$log" | grep -qE "Received status code (429|5[0-9]{2})|Could not GET|Could not HEAD|Connection reset|Read timed out|Connect timed out|Remote host terminated"; then
+              if [ "$attempt" -lt 3 ] && grep -qE "Received status code (429|5[0-9]{2})|Could not GET|Could not HEAD|Connection reset|Read timed out|Connect timed out|Remote host terminated" "$log.attempt"; then
                 echo "::warning::download problem, trying again in 60 s (attempt $attempt of 3)"
                 sleep 60
-              elif [ "$attempt" -lt 3 ] && tail -n 400 "$log" | grep -q "Timeout loading world"; then
+              elif [ "$attempt" -lt 3 ] && grep -q "Timeout loading world" "$log.attempt"; then
                 # The runner has two slow CPUs that the software-rendered game and the integrated server share; now and then
                 # the server needs more than a minute to prepare the spawn area. Nothing in the mod is involved.
                 echo "::warning::the world took too long to load on this slow machine, running the whole test again (attempt $attempt of 3)"
@@ -103,7 +109,21 @@ jobs:
               fi
             done
           }
-          gradle_retry "$GITHUB_WORKSPACE/boot-log.txt" runClientGameTest -PmixinExport --stacktrace --console=plain
+          # Every 15 s, a thread dump of the game's JVM is taken (the last two are kept). If the world never finishes loading,
+          # they show what the threads were doing.
+          (
+            while sleep 15; do
+              pid=$(pgrep -f devlaunchinjector | head -1)
+              [ -n "$pid" ] || continue
+              [ -f "$GITHUB_WORKSPACE/threads-1.txt" ] && cp "$GITHUB_WORKSPACE/threads-1.txt" "$GITHUB_WORKSPACE/threads-0.txt"
+              { date -u +%H:%M:%S; jcmd "$pid" Thread.print; } > "$GITHUB_WORKSPACE/threads-1.txt" 2>&1 || true
+            done
+          ) &
+          sampler=$!
+          rc=0
+          gradle_retry "$GITHUB_WORKSPACE/boot-log.txt" runClientGameTest -PmixinExport --stacktrace --console=plain || rc=$?
+          kill "$sampler" 2>/dev/null || true
+          exit "$rc"
 
       - name: collect logs, screenshots and the mixin check
         if: always()
@@ -113,6 +133,10 @@ jobs:
           run="${{ matrix.dir }}/build/run/clientGameTest"
           cp boot-log.txt "$out"/ 2>/dev/null || true
           cp boot-attempts.txt "$out"/ 2>/dev/null || true
+          if [ "${{ steps.boot.outcome }}" != "success" ]; then
+            cp threads-0.txt "$out"/ 2>/dev/null || true
+            cp threads-1.txt "$out"/ 2>/dev/null || true
+          fi
           [ -f "$run/logs/latest.log" ] && cp "$run/logs/latest.log" "$out"/latest.log
           [ -d "$run/screenshots" ] && cp -r "$run/screenshots" "$out"/screenshots
           [ -d "$run/crash-reports" ] && cp -r "$run/crash-reports" "$out"/crash-reports
