@@ -51,6 +51,16 @@ fabricApi {
 	}
 }
 
+loom {
+	// ./gradlew runClientGameTest -PmixinExport (used by the boot test on GitHub): Mixin writes every class it changed to
+	// .mixin.out in the run folder, so it can be checked that the injections really are in the game's classes.
+	if (project.hasProperty('mixinExport')) {
+		runs.configureEach {
+			vmArg "-Dmixin.debug.export=true"
+		}
+	}
+}
+
 processResources {
 	inputs.property "version", project.version
 

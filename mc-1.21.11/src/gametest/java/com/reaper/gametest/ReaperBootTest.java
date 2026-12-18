@@ -30,7 +30,7 @@ public class ReaperBootTest implements FabricClientGameTest {
         context.takeScreenshot("reaper-01-title");
 
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
-            world.getClientLevel().waitForChunksRender();
+            world.getClientWorld().waitForChunksRender();
             context.waitTicks(40);
             context.takeScreenshot("reaper-02-hud-default");
 
@@ -48,8 +48,24 @@ public class ReaperBootTest implements FabricClientGameTest {
             context.getInput().holdKey(GLFW.GLFW_KEY_Z);
             context.waitTicks(15);
             context.takeScreenshot("reaper-04-zoom-held");
+            // The mouse wheel adjusts the zoom while Z is held, so the hotbar must stay where it is; without Z it moves.
+            int slotStart = context.computeOnClient(mc -> mc.player.getInventory().getSelectedSlot());
+            context.getInput().scroll(-1.0);
+            context.waitTicks(5);
+            int slotZoomed = context.computeOnClient(mc -> mc.player.getInventory().getSelectedSlot());
+            LOG.info("Hotbar slot with the wheel turned while zooming: {} -> {}", slotStart, slotZoomed);
+            if (slotZoomed != slotStart) {
+                throw new AssertionError("The wheel moved the hotbar while zoom was held (slot " + slotStart + " -> " + slotZoomed + ")");
+            }
             context.getInput().releaseKey(GLFW.GLFW_KEY_Z);
             context.waitTicks(10);
+            context.getInput().scroll(-1.0);
+            context.waitTicks(5);
+            int slotFree = context.computeOnClient(mc -> mc.player.getInventory().getSelectedSlot());
+            LOG.info("Hotbar slot with the wheel turned without zoom: {} -> {}", slotZoomed, slotFree);
+            if (slotFree == slotZoomed) {
+                throw new AssertionError("The wheel did not move the hotbar after zoom was released (slot stayed " + slotFree + ")");
+            }
 
             // A mouse click, then /reaper status in the chat: the answer lists which hooks have been seen working.
             context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);

@@ -1,13 +1,21 @@
 # Starts the real Minecraft client with Reaper Client loaded, on GitHub's servers, and keeps the evidence.
+# It does this for both versions: mc26.1 (the project in the repository root) and mc1.21.11 (the folder mc-1.21.11).
 #
-# It runs the Fabric API client gametest in src/gametest: the game starts, a singleplayer world is created, the Reaper menu is
-# opened with its key, zoom is held, and /reaper status is typed into the chat. Screenshots are taken on the way. Loom starts
-# the game inside xvfb (a virtual screen) by itself when xvfb-run is installed, as it is on GitHub's Ubuntu runners.
+# It runs the Fabric API client gametest in src/gametest (and mc-1.21.11/src/gametest): the game starts, a singleplayer world
+# is created, the Reaper menu is opened with its key, zoom is held (the wheel must not move the hotbar then), and /reaper
+# status is typed into the chat. Screenshots are taken on the way. Loom starts the game inside xvfb (a virtual screen) by
+# itself when xvfb-run is installed, as it is on GitHub's Ubuntu runners.
 #
-# Result: the screenshots, logs/latest.log and the Gradle log are copied to the branch "ci-boot" (rewritten on every run) and
-# kept as the artifact "boot-test-evidence". The run is red if the game does not start or the test throws.
-# What it can show: the mod loads, its mixins apply (or say in the log that they did not), the menu opens, nothing crashes.
-# What it cannot show: how it feels to play, other servers, other launchers, other machines.
+# Mixin writes every class it changed to .mixin.out in the run folder (-PmixinExport); the last step counts, per changed
+# class, the lines that belong to Reaper. A mixin whose target does not exist is silent in the game's log (the mixin config
+# says "not required"), so this is the check that the injections really are in the game's classes.
+#
+# Result: the screenshots, logs/latest.log, mixin-export.txt and the Gradle log are copied to the branches "ci-boot" (26.1) and
+# "ci-boot-1.21.11" (rewritten on every run) and kept as artifacts "boot-test-evidence-<version>". The run is red if the game
+# does not start or the test throws.
+# What it can show: the mod loads, its mixins apply, the menu opens, nothing crashes.
+# What it cannot show: how it feels to play, other servers, other launchers, other machines, a real (obfuscated) 1.21.11
+# installation: the test runs in Loom's development setup with Mojang's names.
 
 name: boot-test
 
@@ -25,8 +33,21 @@ concurrency:
 
 jobs:
   boot:
+    name: boot (${{ matrix.name }})
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: mc26.1
+            dir: "."
+            java: "25"
+            out_branch: ci-boot
+          - name: mc1.21.11
+            dir: mc-1.21.11
+            java: "21"
+            out_branch: ci-boot-1.21.11
     defaults:
       run:
         shell: bash
@@ -40,21 +61,23 @@ jobs:
       - name: setup jdk
         uses: actions/setup-java@v5
         with:
-          java-version: '25'
+          java-version: ${{ matrix.java }}
           distribution: 'microsoft'
 
       - name: make gradle wrapper executable
-        run: chmod +x gradlew
+        run: chmod +x "${{ matrix.dir }}/gradlew"
 
       - name: start the game and run the test
         id: boot
         continue-on-error: true
         run: |
+          cd "${{ matrix.dir }}"
           {
+            echo "variant: ${{ matrix.name }}"
             echo "commit: $GITHUB_SHA"
             java -version 2>&1
             command -v xvfb-run || echo "xvfb-run: not found"
-          } 2>&1 | tee boot-log.txt
+          } 2>&1 | tee "$GITHUB_WORKSPACE/boot-log.txt"
           # Maven Central and others sometimes answer "429 Too Many Requests" to GitHub's shared machines. Such a download
           # problem is tried again (up to 3 times); a compile or test failure is never retried.
           gradle_retry() {
@@ -72,28 +95,47 @@ jobs:
               fi
             done
           }
-          gradle_retry boot-log.txt runClientGameTest --stacktrace --console=plain
+          gradle_retry "$GITHUB_WORKSPACE/boot-log.txt" runClientGameTest -PmixinExport --stacktrace --console=plain
 
-      - name: collect logs and screenshots
+      - name: collect logs, screenshots and the mixin check
         if: always()
         run: |
           out=boot-evidence
           mkdir -p "$out"
-          run=build/run/clientGameTest
+          run="${{ matrix.dir }}/build/run/clientGameTest"
           cp boot-log.txt "$out"/ 2>/dev/null || true
           [ -f "$run/logs/latest.log" ] && cp "$run/logs/latest.log" "$out"/latest.log
           [ -d "$run/screenshots" ] && cp -r "$run/screenshots" "$out"/screenshots
           [ -d "$run/crash-reports" ] && cp -r "$run/crash-reports" "$out"/crash-reports
+          # Which game classes did Mixin change, and how much of Reaper is in them?
+          exp="$run/.mixin.out/class"
           {
+            if [ -d "$exp" ]; then
+              echo "classes written by Mixin: $(cd "$exp" && find . -name '*.class' | wc -l)"
+              echo "(a class is listed when it contains Reaper code: members or calls named reaper\$ or com/reaper/client)"
+              echo
+              (cd "$exp" && find . -name '*.class' | sort) | while read -r c; do
+                n=$(javap -p -c "$exp/$c" 2>/dev/null | grep -cE 'reaper\$|com/reaper/client' || true)
+                [ "${n:-0}" -gt 0 ] && echo "  ${c#./}  ($n lines)"
+              done
+            else
+              echo "no .mixin.out folder: Mixin wrote nothing (the export option did not reach the game)"
+            fi
+          } > "$out/mixin-export.txt" 2>&1
+          {
+            echo "variant:   ${{ matrix.name }}"
             echo "commit:    $GITHUB_SHA"
             echo "ref:       $GITHUB_REF_NAME"
             echo "run:       $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
             echo "boot test: ${{ steps.boot.outcome }}"
             echo "date:      $(date -u +%Y-%m-%dT%H:%M:%SZ)"
             echo ""
+            echo "game classes changed by Reaper's mixins:"
+            cat "$out/mixin-export.txt"
+            echo ""
             echo "lines of latest.log that mention Reaper, Mixin or errors:"
             if [ -f "$out/latest.log" ]; then
-              grep -nE "Reaper|reaper|Mixin|mixin|ERROR|FATAL|Exception" "$out/latest.log" | head -120
+              grep -nE "Reaper|reaper|Mixin|mixin|ERROR|FATAL|Exception|Hotbar slot|Menu opened" "$out/latest.log" | head -120
             else
               echo "(no latest.log)"
             fi
@@ -105,25 +147,25 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: boot-test-evidence
+          name: boot-test-evidence-${{ matrix.name }}
           path: boot-evidence
           if-no-files-found: warn
 
-      - name: copy the evidence to the branch ci-boot
+      - name: copy the evidence to the branch ${{ matrix.out_branch }}
         if: always()
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           cd boot-evidence
-          git init -q -b ci-boot
+          git init -q -b ${{ matrix.out_branch }}
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -q -m "boot test evidence of $GITHUB_SHA"
-          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-boot
+          git commit -q -m "boot test evidence of $GITHUB_SHA (${{ matrix.name }})"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ${{ matrix.out_branch }}
 
       - name: fail the run if the boot test failed
         if: steps.boot.outcome == 'failure'
         run: |
-          echo "::error::The boot test failed. See boot-log.txt and latest.log on the branch ci-boot, or the log above."
+          echo "::error::The boot test failed. See boot-log.txt and latest.log on the branch ${{ matrix.out_branch }}, or the log above."
           exit 1
