@@ -1,7 +1,7 @@
 package com.reaper.client.mc;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
@@ -25,7 +25,7 @@ final class ClientKeys {
     }
 
     private static KeyMapping add(String name, int key, KeyMapping.Category category) {
-        return KeyMappingHelper.registerKeyMapping(new KeyMapping(name, InputConstants.Type.KEYSYM, key, category));
+        return KeyBindingHelper.registerKeyBinding(new KeyMapping(name, InputConstants.Type.KEYSYM, key, category));
     }
 
     /** Opens and closes the Reaper menu. */
@@ -47,7 +47,7 @@ final class ClientKeys {
     static int menuKey() {
         try {
             if (menu == null) return -1;
-            return KeyMappingHelper.getBoundKeyOf(menu).getValue();
+            return KeyBindingHelper.getBoundKeyOf(menu).getValue();
         } catch (RuntimeException ex) {
             return -1;
         }

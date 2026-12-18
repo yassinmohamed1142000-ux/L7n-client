@@ -3,7 +3,7 @@ package com.reaper.client.mc;
 import com.reaper.client.core.hud.HudData;
 import com.reaper.client.core.util.FrameClock;
 import com.reaper.client.core.util.GameNames;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -144,7 +144,7 @@ final class GameData {
             d.blockLight = level.getBrightness(LightLayer.BLOCK, pos);
             d.skyLight = level.getBrightness(LightLayer.SKY, pos);
         }
-        d.dayTime = Math.floorMod(level.getOverworldClockTime(), 24000L);
+        d.dayTime = Math.floorMod(level.getDayTime(), 24000L);
 
         d.ping = -1;
         var connection = mc.getConnection();
@@ -169,7 +169,7 @@ final class GameData {
     /** The key the player has bound, in a few characters. */
     private static String label(KeyMapping mapping, String fallback) {
         try {
-            String s = KeyMappingHelper.getBoundKeyOf(mapping).getDisplayName().getString();
+            String s = KeyBindingHelper.getBoundKeyOf(mapping).getDisplayName().getString();
             if (s == null || s.isBlank()) return fallback;
             s = s.replace("Left ", "").replace("Right ", "R-").replace("Control", "Ctrl");
             return s.length() > 6 ? s.substring(0, 6) : s;

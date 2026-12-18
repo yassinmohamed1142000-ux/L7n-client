@@ -3,28 +3,28 @@ package com.reaper.client.mc;
 import com.reaper.client.core.ui.Canvas;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The core's {@link Canvas} on top of the game's {@link GuiGraphicsExtractor}. One instance is reused for every frame;
+ * The core's {@link Canvas} on top of the game's {@link GuiGraphics}. One instance is reused for every frame;
  * {@link #begin} points it at the frame's extractor and {@link #end} puts the clip and transform stacks back in order,
  * so a bug in drawing code can never leave the game's own stacks unbalanced.
  */
 final class McCanvas implements Canvas {
     private static final int MAX_ALPHA_DEPTH = 32;
 
-    private GuiGraphicsExtractor g;
+    private GuiGraphics g;
     private Font font;
     private final float[] alphaStack = new float[MAX_ALPHA_DEPTH];
     private int alphaDepth;
     private float alpha = 1f;
     private int clipDepth, poseDepth;
 
-    void begin(GuiGraphicsExtractor extractor) {
+    void begin(GuiGraphics extractor) {
         g = extractor;
         font = Minecraft.getInstance().font;
         alpha = 1f;
@@ -78,7 +78,7 @@ final class McCanvas implements Canvas {
         int c = mul(argb);
         // The game treats a text colour with an alpha below 4 as "no alpha given" and draws it fully opaque.
         if ((c >>> 24) < 4) return;
-        g.text(font, s, x, y, c, shadow);
+        g.drawString(font, s, x, y, c, shadow);
     }
 
     @Override public void clip(int x, int y, int w, int h) {
@@ -120,8 +120,8 @@ final class McCanvas implements Canvas {
 
     @Override public void item(Object stack, int x, int y, boolean decorations) {
         if (!(stack instanceof ItemStack s) || s.isEmpty() || alpha < 0.5f) return;
-        g.item(s, x, y);
-        if (decorations) g.itemDecorations(font, s, x, y);
+        g.renderItem(s, x, y);
+        if (decorations) g.renderItemDecorations(font, s, x, y);
     }
 
     @Override public void image(Object texture, int texW, int texH, int x, int y, int w, int h) {

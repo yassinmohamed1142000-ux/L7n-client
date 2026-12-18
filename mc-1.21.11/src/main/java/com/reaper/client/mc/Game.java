@@ -29,7 +29,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ServerData;
@@ -123,7 +123,7 @@ public final class Game {
             ClientTickEvents.END_CLIENT_TICK.register(client -> {
                 if (startupToldInChat || client.player == null) return;
                 startupToldInChat = true;
-                client.player.sendSystemMessage(Component.literal("[Reaper] Reaper could not start and is off (" + t.getClass().getSimpleName()
+                client.gui.getChat().addMessage(Component.literal("[Reaper] Reaper could not start and is off (" + t.getClass().getSimpleName()
                         + "). The game is not affected. Details are in logs/latest.log.").withStyle(ChatFormatting.RED));
             });
         } catch (Throwable ignored) {
@@ -229,7 +229,7 @@ public final class Game {
         }
     }
 
-    private static void renderHud(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+    private static void renderHud(GuiGraphics graphics, DeltaTracker delta) {
         ReaperCore c = core;
         Minecraft m = mc;
         if (c == null || hudGuard.tripped() || m.options.hideGui) return;
@@ -253,18 +253,18 @@ public final class Game {
         }
     }
 
-    private static void crosshair(HudElement vanilla, GuiGraphicsExtractor graphics, DeltaTracker delta) {
+    private static void crosshair(HudElement vanilla, GuiGraphics graphics, DeltaTracker delta) {
         boolean drawn = false;
         try {
             drawn = drawOwnCrosshair(graphics);
         } catch (Throwable t) {
             logError("The crosshair failed to draw; the game's crosshair is used", t);
         }
-        if (!drawn) vanilla.extractRenderState(graphics, delta);
+        if (!drawn) vanilla.render(graphics, delta);
     }
 
     /** Draws Reaper's crosshair when it is on and the game would draw one; false means "let the game draw its own". */
-    private static boolean drawOwnCrosshair(GuiGraphicsExtractor graphics) {
+    private static boolean drawOwnCrosshair(GuiGraphics graphics) {
         ReaperCore c = core;
         Minecraft m = mc;
         if (c == null || !c.crosshair.isActive()) return false;
@@ -476,7 +476,7 @@ public final class Game {
             Minecraft m = mc;
             if (m != null && m.player != null) {
                 ChatFormatting colour = level == Level.ERROR ? ChatFormatting.RED : level == Level.WARN ? ChatFormatting.YELLOW : ChatFormatting.WHITE;
-                m.player.sendSystemMessage(Component.literal("[Reaper] ").withStyle(ChatFormatting.AQUA).append(Component.literal(text).withStyle(colour)));
+                m.gui.getChat().addMessage(Component.literal("[Reaper] ").withStyle(ChatFormatting.AQUA).append(Component.literal(text).withStyle(colour)));
             }
         } catch (RuntimeException ex) {
             LOG.warn("Could not show a message: {}", text, ex);

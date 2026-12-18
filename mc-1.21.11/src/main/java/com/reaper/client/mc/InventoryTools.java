@@ -16,7 +16,7 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
@@ -58,7 +58,7 @@ final class InventoryTools {
 
     private void addMenuButton(Screen screen) {
         Button button = Button.builder(Component.literal("Reaper"), b -> Game.openGui()).bounds(6, 6, 52, 20).build();
-        Screens.getWidgets(screen).add(button);
+        Screens.getButtons(screen).add(button);
     }
 
     private void addSortButtons(AbstractContainerScreen<?> screen) {
@@ -72,7 +72,7 @@ final class InventoryTools {
             buttons.add(new Sized(Button.builder(Component.literal("Sort bag"), b -> startSort(screen, true, true))
                     .bounds(0, 0, 46, BUTTON_H).build(), 46));
         }
-        var widgets = Screens.getWidgets(screen);
+        var widgets = Screens.getButtons(screen);
         for (Sized s : buttons) widgets.add(s.button());
         place(screen, buttons);
         ScreenEvents.afterTick(screen).register(s -> place(screen, buttons));   // the recipe book can move the screen
@@ -174,7 +174,7 @@ final class InventoryTools {
             for (int i = 0; i < n; i++) {
                 int position = clicks[i];
                 if (position < 0 || position >= sortBlock.length) { core.sorter.cancel(); break; }
-                mc.gameMode.handleContainerInput(menu.containerId, sortBlock[position], 0, ContainerInput.PICKUP, mc.player);
+                mc.gameMode.handleInventoryMouseClick(menu.containerId, sortBlock[position], 0, ClickType.PICKUP, mc.player);
             }
             if (!core.sorter.running()) finish();
         } catch (Throwable t) {

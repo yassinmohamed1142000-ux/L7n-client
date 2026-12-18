@@ -77,9 +77,11 @@ jobs:
             root=$(dirname "$gradle_file")
           fi
           echo "PROJECT_DIR=$root" >> "$GITHUB_ENV"
-          echo "BUILD_DIR=$root/${{ matrix.dir }}" >> "$GITHUB_ENV"
-          if [ ! -f "$root/${{ matrix.dir }}/build.gradle" ]; then
-            echo "::error::There is no build.gradle in $root/${{ matrix.dir }}."
+          # a plain relative path (".", "mc-1.21.11", "_project/Reaper-Client-2.0.1/mc-1.21.11"): upload-artifact rejects "././"
+          build_dir=$(realpath --relative-to="$PWD" "$root/${{ matrix.dir }}")
+          echo "BUILD_DIR=$build_dir" >> "$GITHUB_ENV"
+          if [ ! -f "$build_dir/build.gradle" ]; then
+            echo "::error::There is no build.gradle in $build_dir."
             exit 1
           fi
 
@@ -159,31 +161,15 @@ jobs:
           }
           gradle_retry "$GITHUB_WORKSPACE/core-tests-log.txt" coreTests --stacktrace --console=plain
 
-      # Only for the 1.21.11 build while its game layer is being ported: lists the members of the game classes that the stubs in
-      # tools/api-stubs name, as the real, deobfuscated Minecraft jar has them (javap), plus the names of all its classes.
+      # Only for the 1.21.11 build while its game layer is being ported: lists the members of the game and Fabric API classes as
+      # the real jars have them (javap): the classes named by tools/api-stubs plus those in tools/api-dump-extra.txt, and the
+      # names of all classes.
       - name: list the real game API (javap)
         if: always() && matrix.dir != '.'
         continue-on-error: true
         run: |
-          out="$GITHUB_WORKSPACE/api-dump.txt"
-          : > "$out"
-          jar=""
-          while IFS= read -r j; do
-            if unzip -Z1 "$j" 2>/dev/null | grep -qx 'net/minecraft/client/Minecraft.class'; then jar="$j"; break; fi
-          done < <(find "$HOME/.gradle/caches" "$BUILD_DIR/.gradle" -name '*.jar' -size +5M 2>/dev/null)
-          echo "minecraft jar: $jar" >> "$out"
-          if [ -z "$jar" ]; then exit 0; fi
-          unzip -Z1 "$jar" | grep '\.class$' | sed 's/\.class$//; s#/#.#g' | grep '^net\.minecraft' | sort > "$GITHUB_WORKSPACE/classes.txt"
-          wc -l "$GITHUB_WORKSPACE/classes.txt" >> "$out"
-          for f in $(cd "$PROJECT_DIR/tools/api-stubs/src" && find net/minecraft -name '*.java' | sort); do
-            c=$(echo "${f%.java}" | tr / .)
-            echo "=== $c" >> "$out"
-            javap -p -cp "$jar" "$c" >> "$out" 2>&1 || true
-            for n in $(unzip -Z1 "$jar" | grep -F "$(echo "$c" | tr . /)\$" | sed 's/\.class$//; s#/#.#g'); do
-              echo "--- $n" >> "$out"
-              javap -p -cp "$jar" "$n" >> "$out" 2>&1 || true
-            done
-          done
+          python3 "$PROJECT_DIR/tools/api-dump.py" "$GITHUB_WORKSPACE/api-dump.txt" "$GITHUB_WORKSPACE/classes.txt" \
+            "$PROJECT_DIR/tools/api-stubs/src" "$PROJECT_DIR/tools/api-dump-extra.txt"
 
       - name: summary
         if: always()

@@ -6,7 +6,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -28,9 +28,9 @@ final class ReaperCommands {
     }
 
     void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(ClientCommands.literal("reaper")
+        dispatcher.register(ClientCommandManager.literal("reaper")
                 .executes(context -> run(context.getSource(), ""))
-                .then(ClientCommands.argument("args", StringArgumentType.greedyString())
+                .then(ClientCommandManager.argument("args", StringArgumentType.greedyString())
                         .suggests((context, builder) -> suggest(builder))
                         .executes(context -> run(context.getSource(), StringArgumentType.getString(context, "args")))));
     }

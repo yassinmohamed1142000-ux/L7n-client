@@ -3,7 +3,7 @@ package com.reaper.client.mc;
 import com.reaper.client.core.setting.KeyNames;
 import com.reaper.client.core.ui.Input;
 import com.reaper.client.core.util.FrameClock;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -39,7 +39,7 @@ abstract class ReaperScreen extends Screen {
 
     // ------------------------------------------------------------------ drawing
     @Override
-    public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks) {
+    public void render(GuiGraphics extractor, int mouseX, int mouseY, float partialTicks) {
         clock.frame(System.nanoTime());
         McCanvas c = Game.canvas();
         c.begin(extractor);
@@ -55,7 +55,7 @@ abstract class ReaperScreen extends Screen {
 
     /** The core draws its own backdrop, so the game's blur and dimming are left out. */
     @Override
-    public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float deltaTicks) {
+    public void renderBackground(GuiGraphics extractor, int mouseX, int mouseY, float deltaTicks) {
     }
 
     @Override public boolean isPauseScreen() { return false; }
