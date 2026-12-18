@@ -117,10 +117,17 @@ jobs:
               echo "classes written by Mixin: $(cd "$exp" && find . -name '*.class' | wc -l)"
               echo "(a class is listed when it contains Reaper code: members or calls named reaper\$ or com/reaper/client)"
               echo
+              : > "$out/mixin-export-all.txt"
               (cd "$exp" && find . -name '*.class' | sort) | while read -r c; do
-                n=$(javap -p -c "$exp/$c" 2>/dev/null | grep -cE 'reaper\$|com/reaper/client' || true)
+                rc=0
+                javap -p -c "$exp/$c" > javap-one.txt 2> javap-err.txt || rc=$?
+                n=$(grep -cE 'reaper\$|com/reaper/client' javap-one.txt || true)
+                echo "${c#./} reaper-lines=${n:-0} javap-exit=$rc" >> "$out/mixin-export-all.txt"
                 if [ "${n:-0}" -gt 0 ]; then echo "  ${c#./}  ($n lines)"; fi
               done
+              echo
+              echo "the classes Reaper's mixins aim at, as Mixin wrote them (full list: mixin-export-all.txt):"
+              grep -E '/(GameRenderer|Camera|MouseHandler|OptionInstance|ChatComponent|AbstractContainerScreen)\.class' "$out/mixin-export-all.txt" | sed 's/^/  /' || true
             else
               echo "no .mixin.out folder: Mixin wrote nothing (the export option did not reach the game)"
             fi
