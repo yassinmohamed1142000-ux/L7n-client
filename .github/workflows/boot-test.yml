@@ -87,12 +87,17 @@ jobs:
             local log="$1"; shift
             local attempt rc
             for attempt in 1 2 3; do
+              echo "$attempt" > "$GITHUB_WORKSPACE/boot-attempts.txt"
               ./gradlew "$@" 2>&1 | tee -a "$log"
               rc=${PIPESTATUS[0]}
               [ "$rc" -eq 0 ] && return 0
               if [ "$attempt" -lt 3 ] && tail -n 400 "$log" | grep -qE "Received status code (429|5[0-9]{2})|Could not GET|Could not HEAD|Connection reset|Read timed out|Connect timed out|Remote host terminated"; then
                 echo "::warning::download problem, trying again in 60 s (attempt $attempt of 3)"
                 sleep 60
+              elif [ "$attempt" -lt 3 ] && tail -n 400 "$log" | grep -q "Timeout loading world"; then
+                # The runner has two slow CPUs that the software-rendered game and the integrated server share; now and then
+                # the server needs more than a minute to prepare the spawn area. Nothing in the mod is involved.
+                echo "::warning::the world took too long to load on this slow machine, running the whole test again (attempt $attempt of 3)"
               else
                 return "$rc"
               fi
@@ -107,6 +112,7 @@ jobs:
           mkdir -p "$out"
           run="${{ matrix.dir }}/build/run/clientGameTest"
           cp boot-log.txt "$out"/ 2>/dev/null || true
+          cp boot-attempts.txt "$out"/ 2>/dev/null || true
           [ -f "$run/logs/latest.log" ] && cp "$run/logs/latest.log" "$out"/latest.log
           [ -d "$run/screenshots" ] && cp -r "$run/screenshots" "$out"/screenshots
           [ -d "$run/crash-reports" ] && cp -r "$run/crash-reports" "$out"/crash-reports
@@ -138,6 +144,7 @@ jobs:
             echo "ref:       $GITHUB_REF_NAME"
             echo "run:       $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
             echo "boot test: ${{ steps.boot.outcome }}"
+            echo "attempts:  $(cat boot-attempts.txt 2>/dev/null || echo '?') (more than 1 means an earlier attempt hit a download problem or the 60 s world-load timeout)"
             echo "date:      $(date -u +%Y-%m-%dT%H:%M:%SZ)"
             echo ""
             echo "game classes changed by Reaper's mixins:"

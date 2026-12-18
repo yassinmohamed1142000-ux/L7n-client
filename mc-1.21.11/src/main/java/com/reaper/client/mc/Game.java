@@ -503,8 +503,12 @@ public final class Game {
         public String get() {
             Minecraft m = mc;
             if (m != null && m.keyboardHandler != null) {
-                String system = Reflect.clipboard(m.keyboardHandler);
-                if (system != null) last = system;
+                try {
+                    String system = m.keyboardHandler.getClipboard();
+                    if (system != null) last = system;
+                } catch (RuntimeException ex) {
+                    // keep the last text Reaper itself copied
+                }
             }
             return last;
         }
