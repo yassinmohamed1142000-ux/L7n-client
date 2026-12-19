@@ -1,0 +1,16 @@
+classes written by Mixin: 387
+(a class is listed when it contains Reaper code: members or calls named reaper$ or com/reaper/client)
+
+  com/reaper/client/mixin/AbstractContainerScreenAccessor.class  (3 lines)
+  net/minecraft/client/MouseHandler.class  (16 lines)
+  net/minecraft/client/OptionInstance.class  (1 lines)
+  net/minecraft/client/gui/components/ChatComponent.class  (3 lines)
+  net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.class  (3 lines)
+  net/minecraft/client/renderer/GameRenderer.class  (4 lines)
+
+the classes Reaper's mixins aim at, as Mixin wrote them (full list: mixin-export-all.txt):
+  net/minecraft/client/MouseHandler.class reaper-lines=16 javap-exit=0
+  net/minecraft/client/OptionInstance.class reaper-lines=1 javap-exit=0
+  net/minecraft/client/gui/components/ChatComponent.class reaper-lines=3 javap-exit=0
+  net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.class reaper-lines=3 javap-exit=0
+  net/minecraft/client/renderer/GameRenderer.class reaper-lines=4 javap-exit=0
