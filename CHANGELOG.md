@@ -82,9 +82,11 @@ build for **Minecraft 1.21.11**. For 26.1 the game layer differs from 2.0.0 in o
 * Fullbright, the crosshair, waypoints, the screenshot manager, the inventory sorter, profiles, the HUD editor, the chat hook
   and the other HUD elements were not exercised in the game. Performance and feel were not measured.
 * Launchers (Mojo Launcher and others), other mods, servers and the real Baritone mod.
-* The boot test sometimes needed a second attempt on 1.21.11 (the integrated server stalled while preparing the world on
-  the two-CPU runner, in 2 of 6 runs; never on 26.1). The cause was not found; nothing points at Reaper (the server side is
-  not touched by it), but it is not ruled out.
+* The boot test on 1.21.11 was stopped by something other than a failed check in 3 of 7 runs in which the game started
+  (twice the integrated server stayed at "Preparing spawn area: 16%" for a minute on the two-CPU runner, once the game
+  stopped logging during start-up after the textures were built); on 26.1 it never happened in 9 runs. The cause was not
+  found. Nothing points at Reaper, but that is not ruled out. The workflow now runs the test again after such a stop and
+  keeps thread dumps of a hang.
 
 ## 2.0.0 "Reaper Client" (2026-11-21)
 

@@ -18,7 +18,7 @@ L7N client are gone (see [Fair play](#fair-play)).
 
 ## Read this first: what is tested and what is not
 
-The three rows with a tick were done on GitHub's servers by the workflows in `.github/workflows/` (the real game
+The rows with a tick were done on GitHub's servers by the workflows in `.github/workflows/` (the real game
 downloaded and run there), and their logs and pictures are kept on the branches `ci-output*` and `ci-boot*`. Nothing was
 tried on a normal desktop with a normal launcher.
 
@@ -31,6 +31,7 @@ tried on a normal desktop with a normal launcher.
 | Limits of that test | It runs in Loom's development setup, headless (a virtual screen, software rendering, 854 x 480, no sound, no Minecraft account, no server, well under a minute in the world). It does not show how the game *feels*, performance, other launchers, other mods, servers, or the Fullbright, crosshair, waypoint, screenshot-manager and inventory-sorter features at work: those are built and wired but nobody has looked at them in the game. The chat hook was not seen working (`/reaper status` says "chat not yet" before the first chat line arrives). |
 | The 1.21.11 jar as a real, obfuscated installation | **Not run.** The jar is remapped by Loom to Fabric's intermediary names; I opened it and checked that every mixin target in it has an intermediary name (for example `class_757.method_3196` for the zoom), and Reaper has no lookup of game members by name that could fail on obfuscated names. But the remapped jar itself was never started. |
 | Fabric Loader 0.19.5 and 0.18.4 | **Not run.** The tests ran on 0.20.1. 0.18.4 and 0.19.5 were checked by reading source only ([`docs/API-AUDIT.md`](docs/API-AUDIT.md) section 4.5). |
+| How reliable the automatic test is | On the GitHub runner (two slow CPUs, software rendering) the **1.21.11** boot test was stopped by something other than a failed check in 3 of 7 runs where the game started: twice the integrated server stayed at "Preparing spawn area: 16%" for a minute, once the game stopped logging during start-up. It never happened on 26.1 (9 runs). Nothing points at Reaper (the server side is not touched by it, and the same code passed in the other runs), but the cause was not found; the test is run again automatically when it happens, and thread dumps of a hang are kept on the `ci-boot*` branches. |
 | Mojo Launcher, other launchers, other mods | **Not tested.** Reaper is an ordinary Fabric mod with no launcher-specific code, so any launcher that runs Fabric for these versions should load it, but that is an expectation, not a result. |
 | The Baritone bridge with the real Baritone mod | **Not tested.** Its logic is tested against a stand-in with the same API shape. |
 | Minecraft 26.2, 26.3 and later | **Not supported.** The game's internals change; each needs its own port. |
