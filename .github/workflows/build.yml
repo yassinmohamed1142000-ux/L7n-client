@@ -94,6 +94,18 @@ jobs:
           java-version: '25'
           distribution: 'microsoft'
 
+      # Maven Central answers "429 Too Many Requests" to GitHub's shared runner addresses now and then. With the downloads
+      # cached from the last green run, most requests are not made at all.
+      - name: cache Gradle downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ matrix.name }}-${{ hashFiles('**/*.gradle', '**/gradle.properties', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ matrix.name }}-
+
       - name: make gradle wrapper executable
         run: chmod +x "$BUILD_DIR/gradlew"
 
@@ -124,8 +136,8 @@ jobs:
               cat "$log.attempt" >> "$log"
               [ "$rc" -eq 0 ] && return 0
               if [ "$attempt" -lt 3 ] && grep -qE "Received status code (429|5[0-9]{2})|Could not GET|Could not HEAD|Connection reset|Read timed out|Connect timed out|Remote host terminated" "$log.attempt"; then
-                echo "::warning::download problem, trying again in 60 s (attempt $attempt of 3)"
-                sleep 60
+                echo "::warning::download problem, trying again in $((attempt * 90)) s (attempt $attempt of 3)"
+                sleep $((attempt * 90))
               else
                 return "$rc"
               fi
@@ -164,8 +176,8 @@ jobs:
               cat "$log.attempt" >> "$log"
               [ "$rc" -eq 0 ] && return 0
               if [ "$attempt" -lt 3 ] && grep -qE "Received status code (429|5[0-9]{2})|Could not GET|Could not HEAD|Connection reset|Read timed out|Connect timed out|Remote host terminated" "$log.attempt"; then
-                echo "::warning::download problem, trying again in 60 s (attempt $attempt of 3)"
-                sleep 60
+                echo "::warning::download problem, trying again in $((attempt * 90)) s (attempt $attempt of 3)"
+                sleep $((attempt * 90))
               else
                 return "$rc"
               fi
