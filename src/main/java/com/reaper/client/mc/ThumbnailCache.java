@@ -101,7 +101,7 @@ final class ThumbnailCache implements Thumbnails {
         for (int i = 0; i < POOL; i++) {
             thumbs[i] = null;
             if (registered[i]) {
-                Reflect.releaseTexture(mc.getTextureManager(), ids[i]);   // not available in every version: then the (small) texture just stays
+                mc.getTextureManager().release(ids[i]);
                 registered[i] = false;
             }
         }

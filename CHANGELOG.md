@@ -2,49 +2,89 @@
 
 Versions are the mod version in `gradle.properties`. Dates are the day the change was made.
 
-## 2.0.1 (2026-12-03)
+## 2.0.1 (2026-12-18)
 
-A build and compatibility release. **No feature, module, setting or game call was changed**: the source under
-`src/main/java` differs from 2.0.0 only in the version number (`Version.java`). Still no `.jar` is included and nothing
-was run in the game; see "Not verified" below.
-
-### Changed
-
-* **Build tool chain** moved to the stack of the 26.1.2 branch of Fabric's own example mod: Fabric Loader 0.20.1, Fabric
-  Loom 1.19-SNAPSHOT, Gradle 9.8.2 (wrapper), Fabric API 0.155.3+26.1.2 (2.0.0 used 0.18.4 / 1.15.5 / 9.4.0 / 0.145.4).
-  These are build-time values only.
-* **`fabric.mod.json`**: `fabric-api` minimum lowered from `>=0.145.4` to `>=0.145.1`, so that plain Minecraft 26.1
-  (whose newest Fabric API is 0.145.1+26.1) is not excluded. `fabricloader >=0.18.4`, `minecraft ~26.1` and
-  `java >=25` are unchanged. The 13 Fabric API classes Reaper uses are byte-identical in 0.145.1+26.1, 0.145.4+26.1.2
-  and 0.155.3+26.1.2.
-* **Mod version** 2.0.0 -> 2.0.1 (`mod_version` in `gradle.properties`, `Version.java`). The jar is
-  `reaper-client-2.0.1.jar`.
-* The version comment in `Version.java` no longer claims that the build writes the number; it is kept by hand in two
-  places.
+The first release that was compiled and started against the real game, and the first with a jar. It also adds a second
+build for **Minecraft 1.21.11**. For 26.1 the game layer differs from 2.0.0 in one line (a wrong import, below); for
+1.21.11 it was ported (below). The features, modules, settings and the fair-play rules are the same in both.
 
 ### Added
 
-* **GitHub workflow** `.github/workflows/build.yml`: builds the jar on GitHub's servers (JDK 25), runs the Minecraft-free
-  tests, keeps the jar as the artifact `reaper-client-jar` and copies jar and logs to the branch `ci-output`. Works with
-  the project in the repository root or as a `Reaper-Client-*.zip` in the root.
+* **Reaper Client for Minecraft 1.21.11** (`mc-1.21.11/`, jar `reaper-client-mc1.21.11-2.0.1.jar`): a second Gradle build
+  with its own wrapper. It copies the shared code (`com.reaper.client.core` and the assets) from the repository root at build
+  time and has its own game layer. 1.21.11 is obfuscated, so it uses Loom's remapping variant
+  (`net.fabricmc.fabric-loom-remap`, Mojang's official names while developing, intermediary names in the jar), Java 21
+  (`--release 21`) and `modImplementation`. `fabric.mod.json`: `minecraft 1.21.11`, `java >=21`, `fabric-api >=0.141.7`,
+  `fabricloader >=0.18.4`. What differs from the 26.1 game layer:
+  * names: `GuiGraphics` (26.1: `GuiGraphicsExtractor`) with `render`/`renderBackground`/`drawString`/`renderItem`; the
+    `net.fabricmc.fabric.api.client.keybinding.v1` key API; `ClickType` and `MultiPlayerGameMode.handleInventoryMouseClick`
+    for the sorter; `GuiMessageTag` and a three-argument `ChatComponent.addMessage`; chat output through
+    `mc.gui.getChat().addMessage`; `Level.getDayTime()`; the gametest's `getClientWorld()`;
+  * **zoom field of view**: 26.1 has `Camera.calculateFov`; 1.21.11 has the private `GameRenderer.getFov(Camera, float,
+    boolean)`. New `GameRendererMixin` (instead of `CameraMixin`) changes its return value;
+  * four members that the 26.1 layer finds by name at run time (system clipboard, player-list latency, the server's
+    reduced-debug flag, freeing a texture) are **called directly** in the 1.21.11 layer, so the compiler checks them. A
+    lookup by Mojang name would find nothing in the obfuscated game.
+* **Boot test** (`src/gametest/`, `mc-1.21.11/src/gametest/`, Gradle task `runClientGameTest`, Fabric API client
+  gametest): starts the real client with Reaper, creates a world, opens the menu with Right Shift, holds Z for the zoom, checks
+  that the mouse wheel does not move the hotbar while zooming and does afterwards, runs `/reaper status`, and takes
+  screenshots. `-PmixinExport` makes Mixin write the game classes it changed.
+* **GitHub workflows**: `build.yml` builds both versions (matrix) and runs the Minecraft-free tests; `boot-test.yml` runs the
+  boot test for both. Results go to the branches `ci-output`, `ci-output-1.21.11`, `ci-boot` and `ci-boot-1.21.11` and
+  to run artifacts. Downloads that fail with a network error are retried up to three times (compile and test
+  failures never); the boot test is also run again after a world-load timeout and says how many attempts it needed.
+* `tools/api-dump.py` and `tools/api-dump-extra.txt`: list the members of the real game and Fabric API classes (javap)
+  in the workflow, used for the 1.21.11 port.
+* `docs/screenshots/`: real pictures from the boot test, both versions (854 x 480, software rendering).
 * **Gradle wrapper** (`gradlew`, `gradlew.bat`, `gradle/wrapper/*`, Gradle 9.8.2, the official wrapper jar) and
   `.gitattributes` (keeps `gradlew` on LF line endings).
-* `docs/API-AUDIT.md` section 4.5: what was read to judge Fabric Loader 0.18.4, 0.19.5 and 0.20.1 (metadata parser,
-  Mixin/MixinExtras/ASM versions bundled, the `JAVA_25` compatibility level used by `reaper.mixins.json`).
+* `docs/API-AUDIT.md` section 4.5 (what was read to judge Fabric Loader 0.18.4, 0.19.5 and 0.20.1) and section 8 (26.1 and
+  1.21.11 compared).
+
+### Changed
+
+* **Build tool chain** moved to the stack of Fabric's own example mod: Fabric Loader 0.20.1, Fabric Loom 1.19-SNAPSHOT
+  (it resolved to 1.19.7), Gradle 9.8.2 (wrapper), Fabric API 0.155.3+26.1.2 for 26.1 and 0.141.7+1.21.11 for 1.21.11
+  (2.0.0 used 0.18.4 / 1.15.5 / 9.4.0 / 0.145.4). These are build-time values only. Gradle needs JDK 25 for both builds.
+* **`fabric.mod.json` (26.1)**: `fabric-api` minimum lowered from `>=0.145.4` to `>=0.145.1`, so that plain Minecraft 26.1
+  (whose newest Fabric API is 0.145.1+26.1) is not excluded. `fabricloader >=0.18.4`, `minecraft ~26.1` and
+  `java >=25` are unchanged. The 13 Fabric API classes Reaper uses are byte-identical in 0.145.1+26.1, 0.145.4+26.1.2
+  and 0.155.3+26.1.2.
+* **Mod version** 2.0.0 -> 2.0.1 (`mod_version`, `Version.java`). The jars are named after the Minecraft version they
+  are for: `reaper-client-mc26.1-2.0.1.jar` and `reaper-client-mc1.21.11-2.0.1.jar` (a first build of 2.0.1 was called
+  `reaper-client-2.0.1.jar`).
+* The version comment in `Version.java` no longer claims that the build writes the number; it is kept by hand in
+  places (root, `mc-1.21.11`).
+
+### Fixed
+
+* **Build error in the 26.1 game layer.** `mc/Game.java` imported `net.minecraft.Util`; in 26.1 the class is
+  `net.minecraft.util.Util`. It was the only compile error of the first real build (two reports of the same line).
+
+### Verified (and how)
+
+* Both builds compile and produce a jar on GitHub's servers (JDK 25, Gradle 9.8.2, Loom 1.19.7, Minecraft 26.1.2 and
+  1.21.11); 3,947 core checks pass in the same workflow.
+* The boot test passes for both versions on Fabric Loader 0.20.1 (Mixin 0.17.5, MixinExtras 0.5.5): `Reaper 2.0.1 is
+  ready`, menu opens and closes, zoom changes the picture, the wheel leaves the hotbar alone while zooming and moves it
+  afterwards, `/reaper status` answers. Mixin's export shows Reaper code in `MouseHandler`, `OptionInstance`,
+  `ChatComponent`, `AbstractContainerScreen` (+ accessor) and `Camera` (26.1) or `GameRenderer` (1.21.11).
+* The 1.21.11 jar was opened: every mixin target is written with intermediary names (for example the zoom hook at
+  `class_757.method_3196`), there is no refmap because Loom rewrites the annotations in the class files, and nothing in
+  the jar looks up a game member by name.
 
 ### Not verified
 
-* Fabric Loader 0.19.5 and 0.20.1: **source reading only**. The loader's public API and metadata parser are unchanged
-  across 0.18.4 to 0.20.1 (one Javadoc-only change); all three bundle a Mixin that defines and supports the level
-  `JAVA_25` that `reaper.mixins.json` declares (Java 25 and ASM 9.8 or newer are required for it, and each loader
-  bundles ASM 9.9 or 9.10.1). Loader 0.19.5 and 0.20.1 report `JAVA_25` as the highest level they support. **Loader
-  0.18.4 reports `JAVA_22`**: by the Mixin 0.17.0 source, a config asking for a higher level than that only produces a
-  log warning ("not a supported configuration and instability may occur"), not an error. Fabric API's own 26.1.2
-  configs ask for the same level, so the same line would appear for them. This is the one place where 0.18.4 differs
-  from the other two, and it was not run. The Mixin diff 0.17.0 to 0.17.5 (55 files) was not read in full.
-* `./gradlew build` with the new stack, and the workflow: never run. Loom 1.19-SNAPSHOT and Gradle 9.8.2 are taken from
-  Fabric's example mod, not tried.
-* Everything in "Not verified" of 2.0.0 still applies (nothing has run in the game).
+* Fabric Loader 0.19.5 and 0.18.4: **source reading only** (see `docs/API-AUDIT.md` 4.5). Loader 0.18.4 reports the
+  highest Mixin level `JAVA_22`; by the Mixin 0.17.0 source a 26.1 config asking for `JAVA_25` only gets a log warning
+  there. The Mixin diff 0.17.0 to 0.17.5 (55 files) was not read in full.
+* The remapped 1.21.11 jar was never started (the boot test runs the development setup).
+* Fullbright, the crosshair, waypoints, the screenshot manager, the inventory sorter, profiles, the HUD editor, the chat hook
+  and the other HUD elements were not exercised in the game. Performance and feel were not measured.
+* Launchers (Mojo Launcher and others), other mods, servers and the real Baritone mod.
+* The boot test sometimes needed a second attempt on 1.21.11 (the integrated server stalled while preparing the world on
+  the two-CPU runner, in 2 of 6 runs; never on 26.1). The cause was not found; nothing points at Reaper (the server side is
+  not touched by it), but it is not ruled out.
 
 ## 2.0.0 "Reaper Client" (2026-11-21)
 

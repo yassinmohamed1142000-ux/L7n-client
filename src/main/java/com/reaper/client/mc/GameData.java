@@ -130,10 +130,15 @@ final class GameData {
         d.dimensionId = level.dimension().identifier().toString();
         d.dimension = HudData.Dimension.fromId(d.dimensionId);
 
-        // The server can ask clients not to show coordinates, light and biome (reducedDebugInfo). If the game does not
-        // let us read that, we assume it is set on a multiplayer server rather than show something it asked us not to.
-        int reduced = Reflect.reducedDebug(mc, player);
-        d.reducedDebug = reduced == 1 || (reduced < 0 && !mc.hasSingleplayerServer());
+        // The server can ask clients not to show coordinates, light and biome (reducedDebugInfo). If reading that fails,
+        // we assume it is set on a multiplayer server rather than show something it asked us not to.
+        boolean reduced;
+        try {
+            reduced = mc.showOnlyReducedInfo();
+        } catch (RuntimeException ex) {
+            reduced = !mc.hasSingleplayerServer();
+        }
+        d.reducedDebug = reduced;
 
         BlockPos pos = player.blockPosition();
         if (d.reducedDebug) {
@@ -150,7 +155,7 @@ final class GameData {
         var connection = mc.getConnection();
         if (connection != null) {
             var info = connection.getPlayerInfo(player.getUUID());
-            if (info != null) d.ping = Reflect.latency(info);
+            if (info != null) d.ping = Math.max(0, info.getLatency());
         }
 
         // names are looked up again now and then, in case an item was renamed in place

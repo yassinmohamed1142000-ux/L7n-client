@@ -24,6 +24,7 @@ public class Minecraft {
     public MultiPlayerGameMode gameMode;
     public com.mojang.blaze3d.platform.Window getWindow() { return null; }
     public boolean hasSingleplayerServer() { return false; }
+    public boolean showOnlyReducedInfo() { return false; }
     public IntegratedServer getSingleplayerServer() { return null; }
     public ServerData getCurrentServer() { return null; }
     public ClientPacketListener getConnection() { return null; }

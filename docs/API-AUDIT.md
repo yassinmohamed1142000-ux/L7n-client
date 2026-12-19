@@ -1,27 +1,34 @@
 # Reaper Client: API audit
 
-Written 2026-11-21; updated 2026-12-03 for 2.0.1 (sections 3, 4.4, 4.5 and 6; the game layer itself is unchanged since
-2.0.0). This file belongs to the source tree and describes the state of that tree.
+Written 2026-11-21; updated 2026-12-19 for 2.0.1. This file belongs to the source tree and describes the state of that
+tree. **Status change in 2.0.1:** the game layer has now been compiled against the real game (Minecraft 26.1.2 and
+1.21.11) and started in it (boot test). Sections 1, 4.1, 4.2 and 8 say what that settled. Sections 3 and 7 are the
+evidence that was collected *before* the first real build, from other mods' sources; they are kept because they show
+where each call came from, not because they are still the strongest proof.
 
 ## 1. What this is, and what it is not
 
 Reaper Client's game layer (`com.reaper.client.mc`, `com.reaper.client.mixin` and `ReaperClient`) is the only code
-that talks to Minecraft, Fabric API, Fabric Loader, Mixin, LWJGL or JOML. It was written in an environment that could not
-download or start Minecraft, Fabric Loom or any Fabric artifact. **It has therefore never been compiled against the real
-game, and it has never run inside the game.** Everything else (`com.reaper.client.core`, about 80% of the main code:
-9,259 of 11,431 lines) does not touch the game and is tested by `./gradlew coreTests` (3,947 checks at the time of writing, all passing).
+that talks to Minecraft, Fabric API, Fabric Loader, Mixin, LWJGL or JOML. Everything else (`com.reaper.client.core`,
+about 80% of the main code) does not touch the game and is tested by `./gradlew coreTests` (3,947 checks, all passing).
 
-What was done instead, in order of strength:
+The game layer was first written in an environment that could not download or start Minecraft. What was done about it,
+in order of strength:
 
-1. Every game member the layer uses was looked up in the sources of other mods that build against Minecraft 26.x
-   (section 3). This document lists the result for each of them (section 7).
-2. The whole layer was type-checked with `javac` against small hand-written stand-ins for those members
-   (`tools/api-stubs`, run by `tools/check-adapters.sh`: 107 source files, no errors, no warnings). This catches typos,
-   wrong argument counts, wrong generics and unhandled exceptions. It cannot tell whether the real game has a member,
-   because a stub is only as good as the evidence behind it.
-3. Members with no 26.1 evidence are reached by reflection and fail soft (section 4); every mixin is optional (section 5).
+1. **The real build** (2.0.1): `./gradlew build` on GitHub's servers against the real Minecraft 26.1.2 and 1.21.11.
+   Both compile and give a jar. The first real compile of the 26.1 layer found one wrong import (`net.minecraft.Util`
+   is `net.minecraft.util.Util`); nothing else was wrong. The 1.21.11 layer needed about 30 renames (section 8).
+2. **The boot test** (2.0.1): the real client is started with Reaper in it, for both versions (BUILD.md section 5). It
+   shows the mod loads, the menu opens, the zoom works, the wheel leaves the hotbar alone while zooming, `/reaper status`
+   answers, and (from Mixin's export) that the mixins applied. It does **not** exercise everything: see "Not observed" in
+   section 4.3 and README.md.
+3. Before the real build: every game member was looked up in the sources of other mods that build against Minecraft 26.x
+   (section 3; the result for each is in section 7), and the whole layer was type-checked against small hand-written
+   stand-ins (`tools/api-stubs`, `tools/check-adapters.sh`: 106 source files, no errors; 26.1 only). A stub is only as
+   good as the evidence behind it, so this is now a consistency check, not a proof.
 
-None of this replaces `./gradlew build` followed by a play test. BUILD.md has the checklist.
+Every mixin is optional (`required: false`), so a missing injection target would be silent at run time. That is why the
+boot test records which game classes Mixin changed (`mixin-export.txt` on the `ci-boot*` branches).
 
 ## 2. How to read the evidence
 
@@ -68,24 +75,22 @@ could stop the *build* (a compile error), the others only switch one feature off
 
 ### 4.1 Could break the build if the member does not exist
 
-| Member | Evidence | Where it is used | If the compiler rejects it |
-|---|---|---|---|
-| `Options.getCameraType()` and `CameraType.isFirstPerson()` | Only the 26.3 project (Meteor: `Nametags.java:333`, `Freecam.java:238`). Fabric API's 26.1.2 game test calls the matching setter and the enum constants: `client.options.setCameraType(CameraType.FIRST_PERSON)` (`ClientGameTestTest.java:101-150`). Both are plain vanilla members that have existed since 1.15. | `Game.drawOwnCrosshair`, one condition | In `Game.drawOwnCrosshair`, delete `!m.options.getCameraType().isFirstPerson() ||` from the `if`: the custom crosshair is then also drawn in third person. Nothing else depends on it. |
+**Settled.** The member that was in doubt, `Options.getCameraType()` with `CameraType.isFirstPerson()` (only seen in the
+26.3 project), compiled in the real 26.1.2 build and in the real 1.21.11 build. Nothing in this group is open any more.
 
-Every other direct call has a line in a 26.1.x project (section 7). A signature *type* mismatch can still exist: see
-section 2.
+### 4.2 Found by reflection (no longer)
 
-### 4.2 Found by reflection, with a safe fallback
+In 2.0.0, four members were looked up by name at run time (`mc/Reflect.java`) because no reference project showed
+them: `KeyboardHandler.getClipboard()`, `PlayerInfo.getLatency()`, the server's reduced-debug flag
+(`Minecraft.showOnlyReducedInfo()`) and `TextureManager.release(Identifier)`. A `javap` dump of the real game jars (the
+workflow keeps it as `api-dump.txt` on the `ci-output*` branches) shows that **all four are public in both 26.1.2 and
+1.21.11**, with exactly those names. 2.0.1 therefore calls them directly (the compiler checks them) and `Reflect.java` is
+gone. This matters most for 1.21.11: it is obfuscated, and a lookup by Mojang name finds nothing in the real game.
+The only reflection left is the Baritone bridge, which looks up Baritone's own API (`baritone.api.*`), whose names are
+not obfuscated.
 
-| Member | Evidence | Fallback when it is not found |
-|---|---|---|
-| `KeyboardHandler.getClipboard()` | Only the 26.3 project (`Meteor: NbtUtils.java:51`). No 26.1 project reads the clipboard through the game. | Paste inside Reaper's own text fields uses Reaper's own copy buffer. Copying still goes to the system clipboard through `KeyboardHandler.setClipboard` (Wurst 26.1.2: `ViewCompCmd.java:72`). One warning in the log. |
-| `PlayerInfo.getLatency()` | Only the 26.3 project (`Meteor: PlayerUtils.java:371`). | The Ping element does not appear. One warning in the log. |
-| The "reduced debug info" flag the server can send (`Minecraft.showOnlyReducedInfo()`, then `isReducedDebugInfo()` / `hasReducedDebugInfo()` on the player) | **No reference reads it**; the names are a best guess. | The flag counts as "reduced" on multiplayer servers: the Coordinates, World information and Waypoints elements and the waypoint markers stay hidden there. Singleplayer is not affected. This is the cautious default. One warning in the log. |
-| `TextureManager.release(Identifier)` | malilib `LTS/26.1`: `GuiColorEditorHSV.java:729`. | Screenshot thumbnails stay registered until the game closes (a few small textures). |
-
-The reflection code is `mc/Reflect.java`. It looks members up by name (Minecraft 26.1 is not obfuscated, so the names in
-the running game are the names in the source) and catches every failure.
+If reading a value still fails at run time, the fallbacks are as before: paste uses Reaper's own copy buffer, the Ping
+element stays at 0, the reduced-debug flag counts as "reduced" on multiplayer, and thumbnails stay registered.
 
 ### 4.3 Behaviour that could not be observed
 
@@ -949,7 +954,7 @@ Class seen in: wurst: src/main/java/net/wurstclient/altmanager/screens/AltManage
 
 #### `net.minecraft.resources.Identifier`
 
-Used by: `mc/ClientKeys.java`, `mc/Game.java`, `mc/McCanvas.java`, `mc/Reflect.java`, `mc/ThumbnailCache.java`  
+Used by: `mc/ClientKeys.java`, `mc/Game.java`, `mc/McCanvas.java`, `mc/ThumbnailCache.java`  
 Class seen in: wurst: src/main/java/net/wurstclient/WurstShaderPipelines.java
 
 | Member (as the stub declares it) | Result | Reference line (project: file:line) |
@@ -1236,3 +1241,37 @@ Class seen in: wurst: src/main/java/net/wurstclient/mixin/autosteal/AbstractCont
 |---|---|---|
 | `cancel()` | seen | `ci.cancel();` (wurst: src/main/java/net/wurstclient/mixin/MinecraftMixin.java:123) |
 
+## 8. Minecraft 26.1 and 1.21.11 compared
+
+The 1.21.11 layer lives in `mc-1.21.11/src/main/java/com/reaper/client/{mc,mixin}` and `ReaperClient.java`; the core and
+the assets are shared. Found with the real compiler (`-PallErrors` lists every error) and with `javap` dumps of the real
+1.21.11 jar (`tools/api-dump.py`):
+
+| Area | 26.1 (root) | 1.21.11 (`mc-1.21.11`) |
+|---|---|---|
+| Runtime names | unobfuscated: Mojang names in the running game, no remap | obfuscated: Mojang names while developing, Fabric intermediary names in the jar (Loom `fabric-loom-remap`, `officialMojangMappings`, `modImplementation`, `remapJar`) |
+| Java | 25 | 21 (`--release 21`; Gradle itself runs on JDK 25) |
+| GUI drawing class | `GuiGraphicsExtractor`: `text`, `item`, `itemDecorations` | `GuiGraphics`: `drawString`, `renderItem`, `renderItemDecorations` |
+| Screen and HUD methods | `Screen.extractRenderState`, `extractBackground`; `HudElement.extractRenderState` | `Screen.render`, `renderBackground`; `HudElement.render` |
+| Key bindings (Fabric API) | `client.keymapping.v1.KeyMappingHelper`: `registerKeyMapping`, `getBoundKeyOf` | `client.keybinding.v1.KeyBindingHelper`: `registerKeyBinding`, `getBoundKeyOf` |
+| Client commands (Fabric API) | `ClientCommands.literal` / `argument` | `ClientCommandManager.literal` / `argument` |
+| Screen widget list (Fabric API) | `Screens.getWidgets(screen)` | `Screens.getButtons(screen)` |
+| Inventory clicks | `ContainerInput.PICKUP` with `handleContainerInput(...)` | `ClickType.PICKUP` with `handleInventoryMouseClick(...)` |
+| Chat output | `player.sendSystemMessage(Component)` | `mc.gui.getChat().addMessage(Component)` |
+| Chat hook target | `ChatComponent.addMessage(Component, MessageSignature, GuiMessageSource, GuiMessageTag)`, both in `net.minecraft.client.multiplayer.chat` | `ChatComponent.addMessage(Component, MessageSignature, GuiMessageTag)`, `GuiMessageTag` in `net.minecraft.client` |
+| Time of day | `Level.getOverworldClockTime()` | `Level.getDayTime()` |
+| Zoom field of view | `Camera.calculateFov(F)F` (`CameraMixin`) | private `GameRenderer.getFov(Camera, float, boolean)` (`GameRendererMixin`, `@ModifyReturnValue`) |
+| Mouse hooks | `MouseHandler.turnPlayer(D)`, `onButton`, `onScroll` | the same source (`MouseHandlerMixin` is identical in both trees) |
+| Boot test (Fabric API gametest) | `getClientLevel()` | `getClientWorld()` (Fabric API 0.141.7) |
+| Fabric API in use | 0.145.1+26.1 to 0.155.3+26.1.2 (the 13 classes Reaper uses are identical) | 0.141.7+1.21.11 (what the jar was built and run with; other 1.21.11 builds were not compared) |
+
+The first 1.21.11 build still carried `CameraMixin`, and the build log said `Cannot remap calculateFov(F)F because it does
+not exist in any of the targets [net/minecraft/client/Camera]`. That is how the missing zoom hook was found; the
+replacement `GameRendererMixin` shows up in Mixin's export of the real run and the zoom visibly changes the picture in the
+boot test's screenshot (`docs/screenshots/mc1.21.11-zoom-held.png`).
+
+The remapped 1.21.11 jar contains no refmap: Loom's remapper rewrites the mixin annotations inside the class files. Opened
+and checked: in `GameRendererMixin` the target class is `class_757` and the method `method_3196`; in `MouseHandlerMixin` the
+methods are `method_1606` (`turnPlayer`), `method_1598` (`onScroll`) and `method_1601` (`onButton`); the other three mixins
+likewise name only `class_*` / `method_*` / `field_*` identifiers, with no Mojang name left over. Not run: the remapped
+jar itself.
