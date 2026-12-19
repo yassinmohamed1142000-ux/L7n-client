@@ -92,14 +92,25 @@ jobs:
               # fails under pipefail when grep stops early, and a long --stacktrace output hides the cause from tail).
               # (The steps run with bash -e: without set +e a failing gradlew would end the script here, before any retry.)
               set +e
-              ./gradlew "$@" 2>&1 | tee "$log.attempt"
+              timeout --kill-after=30 "${ATTEMPT_SECONDS:-600}" ./gradlew "$@" 2>&1 | tee "$log.attempt"
               rc=${PIPESTATUS[0]}
               set -e
+              if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
+                # The game did not finish in time (a hang, not a failed check). Keep the last thread dumps, then stop everything.
+                echo "THE GAME DID NOT FINISH WITHIN ${ATTEMPT_SECONDS:-600} s (attempt $attempt)" | tee -a "$log.attempt"
+                cp "$GITHUB_WORKSPACE/threads-0.txt" "$GITHUB_WORKSPACE/hang-$attempt-threads-0.txt" 2>/dev/null || true
+                cp "$GITHUB_WORKSPACE/threads-1.txt" "$GITHUB_WORKSPACE/hang-$attempt-threads-1.txt" 2>/dev/null || true
+                pkill -f devlaunchinjector 2>/dev/null || true
+                pkill -f Xvfb 2>/dev/null || true
+                ./gradlew --stop > /dev/null 2>&1 || true
+              fi
               cat "$log.attempt" >> "$log"
               [ "$rc" -eq 0 ] && return 0
               if [ "$attempt" -lt 3 ] && grep -qE "Received status code (429|5[0-9]{2})|Could not GET|Could not HEAD|Connection reset|Read timed out|Connect timed out|Remote host terminated" "$log.attempt"; then
                 echo "::warning::download problem, trying again in 60 s (attempt $attempt of 3)"
                 sleep 60
+              elif [ "$attempt" -lt 3 ] && { [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; }; then
+                echo "::warning::the game hung and was stopped after ${ATTEMPT_SECONDS:-600} s, running the whole test again (attempt $attempt of 3)"
               elif [ "$attempt" -lt 3 ] && grep -q "Timeout loading world" "$log.attempt"; then
                 # The runner has two slow CPUs that the software-rendered game and the integrated server share; now and then
                 # the server needs more than a minute to prepare the spawn area. Nothing in the mod is involved.
@@ -113,7 +124,8 @@ jobs:
           # they show what the threads were doing.
           (
             while sleep 15; do
-              pid=$(pgrep -f devlaunchinjector | head -1)
+              # jcmd -l lists JVMs by main class (pgrep would also find the xvfb-run script that starts the game)
+              pid=$(jcmd -l 2>/dev/null | awk '/devlaunchinjector|KnotClient/ {print $1; exit}')
               [ -n "$pid" ] || continue
               [ -f "$GITHUB_WORKSPACE/threads-1.txt" ] && cp "$GITHUB_WORKSPACE/threads-1.txt" "$GITHUB_WORKSPACE/threads-0.txt"
               { date -u +%H:%M:%S; jcmd "$pid" Thread.print; } > "$GITHUB_WORKSPACE/threads-1.txt" 2>&1 || true
@@ -137,6 +149,7 @@ jobs:
             cp threads-0.txt "$out"/ 2>/dev/null || true
             cp threads-1.txt "$out"/ 2>/dev/null || true
           fi
+          cp hang-*-threads-*.txt "$out"/ 2>/dev/null || true
           [ -f "$run/logs/latest.log" ] && cp "$run/logs/latest.log" "$out"/latest.log
           [ -d "$run/screenshots" ] && cp -r "$run/screenshots" "$out"/screenshots
           [ -d "$run/crash-reports" ] && cp -r "$run/crash-reports" "$out"/crash-reports
@@ -168,7 +181,7 @@ jobs:
             echo "ref:       $GITHUB_REF_NAME"
             echo "run:       $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
             echo "boot test: ${{ steps.boot.outcome }}"
-            echo "attempts:  $(cat boot-attempts.txt 2>/dev/null || echo '?') (more than 1 means an earlier attempt hit a download problem or the 60 s world-load timeout)"
+            echo "attempts:  $(cat boot-attempts.txt 2>/dev/null || echo '?') (more than 1 means an earlier attempt hit a download problem, a hang or the 60 s world-load timeout)"
             echo "date:      $(date -u +%Y-%m-%dT%H:%M:%SZ)"
             echo ""
             echo "game classes changed by Reaper's mixins:"
