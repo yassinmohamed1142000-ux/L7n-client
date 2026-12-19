@@ -1,0 +1,109 @@
+
+> Configure project :
+Fabric Loom: 1.19.7
+
+> Task :compileCoreTests
+
+> Task :coreTests
+== Colors
+== Text
+== Settings
+== Modules
+== KeyTracker
+== ServerPolicy
+== JsonIO / ClientConfig / SaveScheduler
+== ProfileStore
+== GUI: layout and rendering
+== GUI: module rows and setting widgets
+== GUI: key binds
+== GUI: colour picker
+== GUI: search
+== GUI: window behaviour
+== GUI: layout persistence
+== GUI: profiles window
+== GUI: server rules
+== GUI: tooltips, scale, animations, closing
+== GUI: no per-frame leaks
+== TextField
+== Canvas helpers
+== GUI previews
+== HUD: compass and formatting
+== HUD: click counter and speed
+== HUD: layout maths
+== HUD: notification centre
+== HUD: elements as modules
+== HUD: placement and scaling
+== HUD: simple text elements
+== HUD: coordinates and world info
+== HUD: direction
+== HUD: armor and durability
+== HUD: keystrokes
+== HUD: module list
+== HUD: notification element
+== HUD: default layout
+== HUD: allocation
+  steady-state HUD allocation: 0.0 bytes per frame with every element on
+  while moving: 866.8 bytes per frame
+== HUD: previews
+== HUD editor
+== Crosshair
+== Zoom
+== Fullbright
+== Waypoints: names
+== Waypoints: store
+== Waypoints: nearest
+== Waypoints: file
+== Waypoints: projector
+== Waypoints: glyphs
+== Waypoints: actions
+== Waypoints: markers
+== Waypoints: HUD list
+== Waypoints: allocation
+  steady-state markers + list allocation: 0.0 bytes per frame
+  while moving: 14.3 bytes per frame
+== Panels: Waypoints window
+== Panels: Waypoints window inside the ClickGUI
+== Sorter: planner
+== Sorter: random inventories
+  clicks: 76471 in total, longest plan 175, at most 4.11 clicks per slot
+== Sorter: module
+== Screenshots: file names
+== Screenshots: library
+== Screenshots: browser
+  widget states while scrolling through 300 pictures: peak 303, after waiting 12
+== Chat: time stamps
+== Chat: mention alerts
+== Chat: settings
+== Adapter: frame clock
+== Adapter: game names
+== Adapter: sort layouts
+== Adapter: thumbnail pool
+== Adapter: clipboard defaults
+== Adapter: screen router
+== Adapter: failure guard
+== Adapter: screenshot file names in chat lines
+== Baritone: not installed
+== Baritone: installed
+== Baritone: problems come back as text
+== Baritone: through the module and the server rules
+== Commands: opening screens, help, errors
+== Commands: modules and toggle
+== Commands: profiles
+== Commands: server rules
+== Commands: waypoints
+== Commands: Baritone
+== Commands: status and tab completion
+== Commands: a failure never escapes
+== Wiring: registration
+== Wiring: server rules
+== Wiring: saving and loading
+== Wiring: save timing
+== Wiring: brightness safety
+== Wiring: automation safety
+== Wiring: damaged files
+== Wiring: real GUI and HUD
+
+3947 checks passed, 0 failed
+
+BUILD SUCCESSFUL in 48s
+2 actionable tasks: 2 executed

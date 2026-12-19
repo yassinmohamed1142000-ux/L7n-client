@@ -1,0 +1,15 @@
+variant:   mc26.1
+commit:    60f77dde20613df51350d71ebea77bea39914d90
+ref:       reaper-2.0.1
+run:       https://github.com/yassinmohamed1142000-ux/L7n-client/actions/runs/50509893558
+build:     success
+coreTests: success
+date:      2026-12-19T16:19:29Z
+
+total 1712
+-rw-r--r-- 1 runner runner    255 Dec 19 16:19 STATUS.txt
+-rw-r--r-- 1 runner runner 724667 Dec 19 16:19 api-dump.txt
+-rw-r--r-- 1 runner runner   1571 Dec 19 16:19 build-log.txt
+-rw-r--r-- 1 runner runner 620265 Dec 19 16:19 classes.txt
+-rw-r--r-- 1 runner runner   2791 Dec 19 16:19 core-tests-log.txt
+-rw-r--r-- 1 runner runner 390592 Dec 19 16:19 reaper-client-mc26.1-2.0.1.jar
